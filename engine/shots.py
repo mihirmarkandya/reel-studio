@@ -4,7 +4,7 @@ Three ways in:
   auto   - Claude reads the script and the shot log and picks (needs a Claude API key; costs a little per reel)
   set    - change one line's shot by hand"""
 import csv, json, os, re
-from core import Reel, die, say
+from core import Reel, die, owner_ok, say
 
 VIDEO = ('.mov', '.mp4', '.m4v')
 
@@ -109,36 +109,58 @@ def catalog(reel, log_path):
         r = rows.get(f, {})
         out.append({'file': f, 'about': r.get('description') or re.sub(r'[_-]+', ' ', os.path.splitext(f)[0]),
                     'tags': r.get('tags', ''), 'seconds': r.get('duration_s', ''), 'people': r.get('people', ''),
-                    'stars': r.get('stars', '')})
+                    'stars': r.get('stars', ''), 'excluded': not owner_ok(reel.p.get('owner'), r.get('people', ''))})
     return out
+
+
+def usable(reel, log_path):
+    """The clips Claude may choose from: everything except clips that show the other creator."""
+    cat = [c for c in catalog(reel, log_path) if not c['excluded']]
+    if not cat:
+        die('No clips left for this reel. Choose "Anyone" as whose reel it is, or check the footage folder.')
+    return cat
+
+
+def clip_list(cat):
+    """The footage as short numbered lines (the same text every time, so Claude can cache it)."""
+    rows = []
+    for n, c in enumerate(cat, 1):
+        bits = [c['about']] + [x for x in (c['tags'], c['people'] not in ('', 'None') and 'with ' + c['people'],
+                                            c['seconds'] and c['seconds'] + 's', c['stars'] and c['stars'] + '*') if x]
+        rows.append(f'{n}. ' + ' | '.join(bits))
+    return 'CLIPS:\n' + '\n'.join(rows)
 
 
 SCHEMA = {
     'type': 'object',
     'properties': {'shots': {'type': 'array', 'items': {
         'type': 'object',
-        'properties': {'line': {'type': 'integer'}, 'file': {'type': 'string'}, 'in': {'type': 'number'},
+        'properties': {'line': {'type': 'integer'}, 'clip': {'type': 'integer'}, 'in': {'type': 'number'},
                        'stabilise': {'type': 'boolean'}, 'why': {'type': 'string'}},
-        'required': ['line', 'file', 'in', 'stabilise', 'why'], 'additionalProperties': False}}},
+        'required': ['line', 'clip', 'in', 'stabilise', 'why'], 'additionalProperties': False}}},
     'required': ['shots'], 'additionalProperties': False,
 }
 
 
 def auto_cmd(reel, log_path):
     import anthropic  # only this step needs it
-    cat = catalog(reel, log_path)
+    cat = usable(reel, log_path)
     lines = reel.p['lines']
+    if len(lines) < 3 and sum(len(l.split()) for l in lines) > 25:
+        die(f'The script has only {len(lines)} line(s) but a lot of words. Split it into shots first (Script → Split into shots), '
+            'so Claude is not paid to pick one clip for a whole paragraph.')
     prompt = (
         'You are picking b-roll for a vertical travel reel. The voiceover is the script below, one shot per line.\n'
-        'For every line pick the clip that best shows what is being said (literally or as a feeling), from the clip list only.\n'
+        'For every line pick the clip that best shows what is being said (literally or as a feeling), from the clip list only; '
+        '"clip" is the clip number.\n'
         'Avoid using the same clip twice unless the list is too short. Prefer variety of places and framing, '
         'and a strong first shot. "in" is the second in the clip to start from (0 if unsure). '
         'Set "stabilise" true only for clips that are likely handheld and moving (walking, driving POV, hikes). '
         '"why" is a few words.\n\n'
         'SCRIPT LINES (index: text):\n' + '\n'.join(f'{i}: {t}' for i, t in enumerate(lines)) +
-        '\n\nCLIPS (JSON):\n' + json.dumps(cat, ensure_ascii=False))
+        '\n\n' + clip_list(cat))
     client = anthropic.Anthropic()
-    say(f'Asking Claude to match {len(lines)} lines to {len(cat)} clips…')
+    say(f'Asking Claude to match {len(lines)} lines to {len(cat)} clips' + (f' (no clips with {[o for o in ('Mihir','Aparika') if o != reel.p.get("owner")][0]} in them)' if reel.p.get('owner') else '') + '…')
     try:
         r = client.beta.messages.create(
             model='claude-opus-5-5', max_tokens=16000, betas=['server-side-fallback-2026-07-01'], fallbacks='default',
@@ -153,8 +175,7 @@ def auto_cmd(reel, log_path):
     if r.stop_reason == 'refusal':
         die('Claude declined this request. Pick shots yourself with: reel shots --picks picks.txt')
     data = json.loads(next(b.text for b in r.content if b.type == 'text'))
-    files = {c['file'] for c in cat}
-    by_line = {s['line']: s for s in data['shots'] if s['file'] in files}
+    by_line = {s['line']: {**s, 'file': cat[s['clip'] - 1]['file']} for s in data['shots'] if 1 <= s['clip'] <= len(cat)}
     picks = [by_line.get(i) or {'file': cat[0]['file'], 'in': 0, 'why': 'no match: placeholder'} for i in range(len(lines))]
     u = r.usage
     say(f'Claude used {u.input_tokens:,} input + {u.output_tokens:,} output tokens '

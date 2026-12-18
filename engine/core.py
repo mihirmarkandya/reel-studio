@@ -148,3 +148,74 @@ def unique(path):
         out = f'{base}-{n}{ext}'
         n += 1
     return out
+
+
+# ---------- whose reel is it
+OWNERS = ('Mihir', 'Aparika')
+
+
+def owner_ok(owner, people):
+    """A Mihir reel never shows Aparika, and the other way round. Strangers, hands, places and empty "people" are fine."""
+    p = (people or '').lower()
+    if owner not in OWNERS:
+        return True
+    other = [o for o in OWNERS if o != owner][0].lower()
+    return other not in p and 'both' not in p
+
+
+# ---------- turning a pasted script into shots
+_ABBR = {'mr.', 'mrs.', 'ms.', 'dr.', 'st.', 'vs.', 'etc.', 'e.g.', 'i.e.'}
+_JOIN = {'and', 'but', 'because', 'then', 'while', 'so', 'when', 'which', 'as', 'until', 'where', 'though'}
+MAX_WORDS, MIN_WORDS = 13, 4
+
+
+def _sentences(text):
+    words, out, cur = text.split(), [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        if re.search(r'[.!?…]["”’\')\]]*$', w) and w.lower() not in _ABBR:
+            nxt = words[i + 1] if i + 1 < len(words) else ''
+            if not nxt or re.match(r'["“‘\'(\[]?[A-Z0-9]', nxt):
+                out.append(cur); cur = []
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _split_long(ws):
+    """Cut a long run of words at its most natural spot (comma, then a joining word), nearest the middle, until each part is short."""
+    if len(ws) <= MAX_WORDS:
+        return [ws]
+    ok = range(MIN_WORDS - 1, len(ws) - MIN_WORDS + 1)
+    after_comma = [i for i in ok if re.search(r'[,;:—–-]["”’]?$', ws[i])]
+    before_join = [i - 1 for i in ok if i < len(ws) and ws[i].lower().strip(',') in _JOIN]
+    cands = after_comma or before_join
+    if not cands:
+        return [ws] if len(ws) <= MAX_WORDS + 4 else _split_long_at(ws, len(ws) // 2 - 1)
+    k = min(cands, key=lambda i: abs((i + 1) - len(ws) / 2))
+    return _split_long(ws[:k + 1]) + _split_long(ws[k + 1:])
+
+
+def _split_long_at(ws, k):
+    return _split_long(ws[:k + 1]) + _split_long(ws[k + 1:])
+
+
+def split_lines(text):
+    """One line per shot. Lines that are already short stay as they are; a pasted paragraph is cut into sentences and
+    phrases of about 5 to 13 words. A line in [brackets] is a picture-only shot and is never changed."""
+    raw = [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith('#')]
+    lines = []
+    for l in raw:
+        if l.startswith('[') and l.endswith(']'):
+            lines.append(l); continue
+        for s in _sentences(l):
+            lines.extend(' '.join(p) for p in _split_long(s))
+    merged = []   # a tiny fragment ("Pani hamesha kam.") joins its neighbour instead of being a one-second shot
+    for l in lines:
+        n = len(l.split())
+        if merged and not l.startswith('[') and not merged[-1].startswith('[') and n < MIN_WORDS \
+                and len(merged[-1].split()) + n <= MAX_WORDS + 3:
+            merged[-1] += ' ' + l
+        else:
+            merged.append(l)
+    return merged

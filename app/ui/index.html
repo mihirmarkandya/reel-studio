@@ -38,13 +38,20 @@
   <form method="dialog">
     <h2>New reel</h2>
     <label>Name<input id="nName" placeholder="e.g. Sanjauli" required></label>
+    <label>Whose reel is it? <small>clips showing the other person are left out of shot picks</small>
+      <select id="nOwner" required><option value="" disabled selected>Choose…</option><option>Mihir</option><option>Aparika</option><option value="Anyone">Anyone (use every clip)</option></select>
+    </label>
     <label>Footage folder
       <div class="row"><input id="nFootage" readonly placeholder="Choose the folder with your clips"><button type="button" id="nPick">Choose…</button></div>
     </label>
     <div id="nLog" class="muted" style="font-size:13px;margin:-4px 0 10px" hidden>
       <span id="nLogText"></span> <button type="button" class="small" id="nCopy">Copy labelling prompt</button>
     </div>
-    <label>Script <small>one line per shot · a line in [brackets] is a picture-only shot</small><textarea id="nScript" rows="10"></textarea></label>
+    <label>Script <small>paste it as it is: it is split into shots for you · a line in [brackets] is a picture-only shot</small><textarea id="nScript" rows="8"></textarea></label>
+    <div id="nSplit" class="muted" style="font-size:13px;margin:-4px 0 10px" hidden>
+      <b id="nSplitCount"></b> <small>(one clip each; change the text to change the split, or put each shot on its own line yourself)</small>
+      <ol id="nSplitList" style="max-height:140px;overflow:auto;margin:6px 0 0;padding-left:22px"></ol>
+    </div>
     <div class="row end"><button value="cancel" class="ghost">Cancel</button><button id="nCreate" value="ok" class="primary">Create</button></div>
   </form>
 </dialog>
@@ -67,7 +74,7 @@
 </dialog>
 
 <dialog id="clipDlg">
-  <div class="dlghead"><h2 id="clipTitle">Choose a clip</h2><input id="clipSearch" placeholder="Search: pottery, mist, car…"><button class="ghost" id="clipClose">Close</button></div>
+  <div class="dlghead"><h2 id="clipTitle">Choose a clip</h2><input id="clipSearch" placeholder="Search: pottery, mist, car…"><label class="chk" id="clipAllLbl" hidden><input type="checkbox" id="clipAll"><span id="clipAllTxt"></span></label><button class="ghost" id="clipClose">Close</button></div>
   <div id="clipGrid"></div>
 </dialog>
 

@@ -62,6 +62,20 @@ $('#newBtn').onclick = async () => {
   if (!$('#nFootage').value && log) $('#nFootage').value = log.replace(/\/[^/]+$/, '');
   $('#newDlg').showModal(); logStatus();
 };
+// show how the pasted script will be cut into shots, before anything is made
+let splitTimer;
+async function splitPreview(text, countEl, listEl, boxEl) {
+  const lines = (await splitLines(text));
+  boxEl.hidden = !lines.length; countEl.textContent = `${lines.length} shot${lines.length === 1 ? '' : 's'}`;
+  if (listEl) listEl.replaceChildren(...lines.map(l => h('li', {}, l)));
+  return lines;
+}
+async function splitLines(text) {
+  if (!text.trim()) return [];
+  const r = await rs.engine(['splitscript', await rs.writeTemp(text)]);
+  return r.ok ? r.data.lines : [];
+}
+$('#nScript').oninput = () => { clearTimeout(splitTimer); splitTimer = setTimeout(() => splitPreview($('#nScript').value, $('#nSplitCount'), $('#nSplitList'), $('#nSplit')), 400); };
 // does this footage folder have a Shot_Log.csv with a description for each clip?
 async function logStatus() {
   const folder = $('#nFootage').value, box = $('#nLog');
@@ -81,11 +95,12 @@ $('#nPick').onclick = async () => { const f = await rs.pick({ kind: 'folder', ti
 $('#newDlg').addEventListener('close', async () => {
   if ($('#newDlg').returnValue !== 'ok') return;
   const name = $('#nName').value.trim(), footage = $('#nFootage').value, script = $('#nScript').value;
-  if (!name || !footage || !script.trim()) return alert('A reel needs a name, a footage folder and a script.');
+  const owner = $('#nOwner').value;
+  if (!name || !footage || !script.trim() || !owner) return alert('A reel needs a name, whose reel it is, a footage folder and a script.');
   const f = await rs.writeTemp(script);
-  await run(['new', name, '--script', f, '--footage', footage], 'Creating ' + name);
+  await run(['new', name, '--script', f, '--footage', footage, ...(owner === 'Anyone' ? [] : ['--owner', owner])], 'Creating ' + name);
   const r = (await run(['list'], 'Loading', { quiet: true })).reels.find(x => x.group === 'In Progress' && x.name.toLowerCase() === name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().toLowerCase());
-  $('#nName').value = ''; $('#nScript').value = '';
+  $('#nName').value = ''; $('#nScript').value = ''; $('#nOwner').value = ''; $('#nSplit').hidden = true;
   if (r) open(r.dir, 'shots'); else home();
 });
 
@@ -133,11 +148,15 @@ const head = (title, lead) => [h('h3', {}, title), h('p', { class: 'lead' }, lea
 // ---------- script
 function script(panel) {
   const ta = h('textarea', { rows: 18 }); ta.value = S.p.lines.join('\n');
-  const note = h('span', { class: 'dirty' });
-  ta.oninput = () => note.textContent = 'Not saved';
+  const note = h('span', { class: 'dirty' }), count = h('span', { class: 'muted' });
+  const refresh = () => { const lines = ta.value.split('\n').filter(l => l.trim()), w = ta.value.split(/\s+/).filter(Boolean).length;
+    count.textContent = `${lines.length} shot${lines.length === 1 ? '' : 's'}` + (lines.length < 3 && w > 25 ? ' · this looks like one block: press "Split into shots"' : ''); };
+  refresh();
+  ta.oninput = () => { note.textContent = 'Not saved'; refresh(); };
   panel.append(...head('Script', 'One line per shot. A line in [brackets] is a picture-only shot, e.g. [end: dusk from the car]. Saving keeps each line\'s shot and re-times the voice.'),
     ta, h('div', { class: 'bar', style: 'margin-top:12px' },
-      h('button', { class: 'primary', onclick: async () => { await redo(['script', S.dir, '--file', await rs.writeTemp(ta.value)], 'Saving the script'); } }, 'Save script'), note));
+      h('button', { class: 'primary', onclick: async () => { await redo(['script', S.dir, '--file', await rs.writeTemp(ta.value)], 'Saving the script'); } }, 'Save script'),
+      h('button', { onclick: async () => { const l = await splitLines(ta.value); if (l.length) { ta.value = l.join('\n'); refresh(); note.textContent = 'Not saved'; } } }, 'Split into shots'), note, count));
   showLatest();
 }
 
@@ -150,9 +169,13 @@ function thumbImg(file, t) {
 }
 function shots(panel) {
   panel.append(...head('Shots', 'One clip per line. Click a shot to see it on the right. Not right? Change the clip, move the start, or tell the Shot assistant why and pick from its three ideas.'));
-  panel.append(h('div', { class: 'bar' },
+  const who = h('select', { onchange: async () => { await redo(['owner', S.dir, who.value], 'Saving whose reel this is'); S.clips = null; } },
+    ...[['Mihir', 'Mihir'], ['Aparika', 'Aparika'], ['', 'Anyone']].map(([v, t]) => h('option', { value: v || 'anyone', selected: (S.p.owner || '') === v }, t)));
+  panel.append(h('div', { class: 'bar' }, h('label', { class: 'muted', style: 'display:flex;gap:6px;align-items:center' }, 'Whose reel', who),
     h('button', { disabled: !(S.info && S.info.has_key), title: 'Add your Claude API key in Settings', onclick: async () => {
-      if (!confirm('Claude will pick a clip for every line from your shot log. This uses your Claude API key and costs about 20 cents. Your current picks are replaced. Go ahead?')) return;
+      const n = S.p.lines.length, words = S.p.lines.join(' ').split(/\s+/).length;
+      if (n < 3 && words > 25) return alert('Your script is only ' + n + ' line' + (n === 1 ? '' : 's') + ' long, so Claude would pick just that many clips. Open Script and press "Split into shots" first.');
+      if (!confirm(`Claude will pick a clip for each of the ${n} lines` + (S.p.owner ? `, leaving out clips with ${S.p.owner === 'Mihir' ? 'Aparika' : 'Mihir'}` : '') + '. This uses your Claude API key and costs about 10 to 20 cents. Your current picks are replaced. Go ahead?')) return;
       await redo(['shots', S.dir, '--auto'], 'Claude is picking shots');
     } }, 'Let Claude pick all'),
     h('button', { onclick: async () => { const f = await rs.pick({ title: 'Shot picks (text)', filters: [{ name: 'Text', extensions: ['txt'] }] }); if (f) await redo(['shots', S.dir, '--picks', f], 'Reading picks'); } }, 'Import picks…'),
@@ -211,13 +234,15 @@ function chat(i, set) {
 async function chooseClip(i) {
   const list = await clips();
   $('#clipTitle').textContent = `Clip for line ${i + 1}`;
-  const grid = $('#clipGrid'), search = $('#clipSearch'); search.value = '';
+  const grid = $('#clipGrid'), search = $('#clipSearch'), all = $('#clipAll'); search.value = ''; all.checked = false;
+  const nEx = list.filter(c => c.excluded).length, other = S.p.owner === 'Mihir' ? 'Aparika' : 'Mihir';
+  $('#clipAllLbl').hidden = !nEx; $('#clipAllTxt').textContent = `Also show ${nEx} clips with ${other}`; all.onchange = () => draw();
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); const c = e.target.__clip;
     rs.thumb(S.p.footage + '/' + c.file, Math.min(1, (+c.seconds || 2) / 3)).then(p => { if (p) e.target.querySelector('img').src = rs.media(p); }); } }), { root: grid });
   const draw = () => {
     const q = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     grid.replaceChildren();
-    for (const c of list.filter(c => q.every(w => (c.file + ' ' + c.about + ' ' + c.tags + ' ' + c.people).toLowerCase().includes(w))).slice(0, 400)) {
+    for (const c of list.filter(c => (all.checked || !c.excluded) && q.every(w => (c.file + ' ' + c.about + ' ' + c.tags + ' ' + c.people).toLowerCase().includes(w))).slice(0, 1000)) {
       const el = h('div', { class: 'clip', title: c.about, onclick: async () => { $('#clipDlg').close();
           await redo(['shots', S.dir, '--set', String(i + 1), '--clip', c.file, '--in', String(el.__t || 0)], `Line ${i + 1}: new clip from ${el.__t || 0}s`); } },
         h('div', { class: 'scrub' }, h('img', { alt: '' }), h('div', { class: 'film' }), h('div', { class: 'track' }, h('div', { class: 'knob' })), h('span', { class: 'when' })),

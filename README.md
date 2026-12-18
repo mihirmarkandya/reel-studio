@@ -7,6 +7,10 @@
 One project per reel: script → shots → voice → rough cut → stabilise → colour → captions → music → export (1080×1920).
 Original footage is only ever read. Phase (a): a command, `./reel`. The app window comes in phase (b).
 
+## Whose reel, and pasted scripts
+- **Whose reel:** `--owner Mihir` or `--owner Aparika` (a choice in the app's New reel screen). Clips that show the other person, or both, are left out of shot picks and suggestions; strangers, hands and places stay. Leave it out to use every clip. Based on the `people` column of `Shot_Log.csv`.
+- **Scripts:** paste a paragraph as it is. It is cut into shot-sized lines (sentences, then phrases of about 5 to 13 words). Lines you already wrote are kept; a `[line in brackets]` is a picture-only shot. `reel splitscript file.txt` previews the split.
+
 ## Make a reel
 
 ```

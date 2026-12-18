@@ -41,9 +41,23 @@ def footage_cmd(reel):
     out({'folder': reel.p['footage'], 'clips': catalog(reel, settings()['shot_log'])})
 
 
+def splitscript_cmd(path):
+    """Preview: how a pasted script turns into shots."""
+    from core import split_lines
+    out({'lines': split_lines(open(path, encoding='utf-8').read())})
+
+
+def owner_cmd(reel, who):
+    """Whose reel it is: Mihir, Aparika or anyone. Clips showing the other person are left out of picks and suggestions."""
+    reel.p['owner'] = '' if who.lower() in ('anyone', 'none', '') else who.capitalize()
+    reel.save()
+    say(f"This is {reel.p['owner'] + chr(39) + 's reel' if reel.p['owner'] else 'a reel for anyone'}.")
+
+
 def script_cmd(reel, path):
     """New script lines. Shots stay with their line number; the voice is re-timed if there is one."""
-    lines = [l.strip() for l in open(path, encoding='utf-8') if l.strip() and not l.strip().startswith('#')]
+    from core import split_lines
+    lines = split_lines(open(path, encoding='utf-8').read())
     if not lines:
         die('The script is empty.')
     reel.p['lines'] = lines
@@ -81,23 +95,13 @@ ASSISTANT_RULES = (
     '"reply" and suggest what kind of shot would (a text card, a photo or a new clip), still giving the 3 closest.')
 
 
-def clip_list(cat):
-    """The footage as short numbered lines: the same for every question, so Claude can cache it."""
-    rows = []
-    for n, c in enumerate(cat, 1):
-        bits = [c['about']] + [x for x in (c['tags'], c['people'] not in ('', 'None') and 'with ' + c['people'],
-                                            c['seconds'] and c['seconds'] + 's', c['stars'] and c['stars'] + '*') if x]
-        rows.append(f'{n}. ' + ' | '.join(bits))
-    return 'CLIPS:\n' + '\n'.join(rows)
-
-
 def suggest_cmd(reel, line, note):
     """Shot assistant: you say why a shot isn't working, Claude offers 3 other clips (needs a Claude API key)."""
     import anthropic
-    from shots import catalog
+    from shots import clip_list, usable
     i = line - 1
     lines, shots = reel.p['lines'], reel.p.get('shots') or []
-    cat = catalog(reel, settings()['shot_log'])
+    cat = usable(reel, settings()['shot_log'])
     num = {c['file']: n for n, c in enumerate(cat, 1)}
     cur = shots[i]['file'] if i < len(shots) and shots[i] else None
     used = sorted({num[s['file']] for s in shots if s and s['line'] != i and s['file'] in num})
