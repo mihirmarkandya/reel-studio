@@ -78,6 +78,13 @@ ipcMain.handle('engine', async (e, args) => {
 
 ipcMain.handle('info', async () => { INFO = INFO || await engine(['info']); return { ...INFO, has_key: !!getKey() || !!process.env.ANTHROPIC_API_KEY, key_saved: !!getKey() }; });
 
+// The labelling prompt, with this Mac's folder and this app's own tool paths filled in, copied for pasting into Claude
+ipcMain.handle('labelPrompt', (e, folder) => {
+  const tpl = fs.readFileSync(path.join(REPO, 'labeller', 'PROMPT.md'), 'utf8');
+  const reel = `"${PY}" "${ENGINE}"`;
+  require('electron').clipboard.writeText(tpl.split('{{REEL}}').join(reel).split('{{FOLDER}}').join(folder));
+  return true;
+});
 ipcMain.handle('key:save', async (e, key) => {
   key = String(key || '').trim();
   if (!key) { try { execFileSync('security', ['delete-generic-password', ...KC], { stdio: 'ignore' }); } catch (err) {} return { saved: false }; }

@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('rs', {
   listdir: p => ipcRenderer.invoke('listdir', p),
   thumb: (f, t) => ipcRenderer.invoke('thumb', f, t),
   strip: (f, s) => ipcRenderer.invoke('strip', f, s),
+  labelPrompt: f => ipcRenderer.invoke('labelPrompt', f),
   saveKey: k => ipcRenderer.invoke('key:save', k),
   testKey: () => ipcRenderer.invoke('key:test'),
   getSettings: () => ipcRenderer.invoke('settings:get'),

@@ -19,11 +19,13 @@ If the app says it is "damaged": open **Terminal** once and run
 ## 3. First setup (2 minutes)
 1. Click **Settings** (top right). Choose where reels in progress live and where finished reels go.
 2. Optional: your **Claude API key** (console.anthropic.com → API Keys) for the Shot assistant. It is kept in your Mac's Keychain. Skip it and everything else still works.
-3. **New reel** → name, footage folder, script (one line per shot; a `[line in brackets]` is a picture-only shot).
-4. The first time you do **Voice**, the app downloads the speech model (about 1.6 GB, one time, needs internet).
+3. **Label your footage once** (this makes shot picking work well): **New reel** → choose your footage folder → **Copy labelling prompt** → paste it into Claude (Claude Code, or the Claude app with access to that folder). Claude looks at your clips and writes a description for each into `Shot_Log.csv` in that folder. Your clips are never renamed or changed. Details: `labeller/README.md`.
+4. **New reel** → name, footage folder, script (one line per shot; a `[line in brackets]` is a picture-only shot).
+5. The first time you do **Voice**, the app downloads the speech model (about 1.6 GB, one time, needs internet).
 
 ## Good to know
 - Your clips are never changed or copied. The app only reads them.
 - The caption fonts other than Aparika's load from the internet.
+- Without a `Shot_Log.csv`, the app only sees file names like `IMG_4821.MOV`, so label first.
 - Intel Macs are not supported.
 - Licences and the ffmpeg source link: see `LICENSES.md`.

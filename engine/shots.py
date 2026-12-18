@@ -97,9 +97,13 @@ def catalog(reel, log_path):
     """What Claude reads about each clip: the shot log's description, else the descriptive file name."""
     files = footage(reel)
     rows = {}
-    if log_path and os.path.exists(log_path):
-        for r in csv.DictReader(open(log_path, encoding='utf-8-sig')):
-            rows[r.get('new_name', '')] = r
+    # a Shot_Log.csv inside the footage folder (made by "reel label", or your own) wins over the one in Settings
+    for p in (log_path, os.path.join(reel.p['footage'], 'Shot_Log.csv')):
+        if p and os.path.exists(p):
+            for r in csv.DictReader(open(p, encoding='utf-8-sig')):
+                for n in (r.get('new_name'), r.get('original_name')):
+                    if n:
+                        rows[n] = r
     out = []
     for f in files:
         r = rows.get(f, {})

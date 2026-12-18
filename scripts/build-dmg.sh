@@ -27,13 +27,13 @@ for f in index.html server.py transcribe.py cutout.py vision_cut.js kits.json RE
 rsync -a --exclude user --exclude .DS_Store caption-studio/fonts/ $STAGE/caption-studio/fonts/
 touch $STAGE/caption-studio/fonts/user/.keep
 cp -L caption-studio/bin/ffmpeg $STAGE/bin/ffmpeg
-cp LICENSES.md $STAGE/LICENSES.md
+cp LICENSES.md $STAGE/LICENSES.md; cp -R labeller $STAGE/labeller
 
 echo "3/6 Packaging the window (Electron)"
 (cd app && npx --yes @electron/packager@18 . "Reel Studio" --platform=darwin --arch=arm64 --out=$B \
   --app-bundle-id=com.mmak.reelstudio --app-version=$VER --overwrite --prune=true --icon=icon \
   --extra-resource=$STAGE/python --extra-resource=$STAGE/engine --extra-resource=$STAGE/caption-studio \
-  --extra-resource=$STAGE/bin --extra-resource=$STAGE/LICENSES.md >/dev/null)
+  --extra-resource=$STAGE/bin --extra-resource=$STAGE/labeller --extra-resource=$STAGE/LICENSES.md >/dev/null)
 APP="$B/Reel Studio-darwin-arm64/Reel Studio.app"
 
 echo "4/6 Signing (ad-hoc, free)"

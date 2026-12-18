@@ -60,9 +60,24 @@ $('#newBtn').onclick = async () => {
   S.info = S.info || await rs.info();
   const log = S.info.settings.shot_log;
   if (!$('#nFootage').value && log) $('#nFootage').value = log.replace(/\/[^/]+$/, '');
-  $('#newDlg').showModal();
+  $('#newDlg').showModal(); logStatus();
 };
-$('#nPick').onclick = async () => { const f = await rs.pick({ kind: 'folder', title: 'Footage folder' }); if (f) $('#nFootage').value = f; };
+// does this footage folder have a Shot_Log.csv with a description for each clip?
+async function logStatus() {
+  const folder = $('#nFootage').value, box = $('#nLog');
+  box.hidden = !folder; if (!folder) return;
+  $('#nLogText').textContent = 'Checking your clips…';
+  const r = await rs.engine(['label', 'check', folder]);
+  if (!r.ok) { $('#nLogText').textContent = r.error; return; }
+  const c = r.data;
+  $('#nCopy').style.display = c.missing ? '' : 'none';
+  $('#nLogText').textContent = !c.clips ? 'No video clips found in this folder.'
+    : !c.missing ? `✓ All ${c.clips} clips are described.`
+    : !c.described ? `${c.clips} clips, none described yet: the Shot assistant would only see file names. Label them first: copy the prompt and paste it into Claude.`
+    : `${c.described} of ${c.clips} clips are described. Label the rest for better shot picks.`;
+}
+$('#nCopy').onclick = async () => { await rs.labelPrompt($('#nFootage').value); $('#nLogText').textContent = 'Copied. Paste it into Claude (Claude Code, or the Claude app with access to this folder). When it is done, come back and press Choose… again to re-check.'; };
+$('#nPick').onclick = async () => { const f = await rs.pick({ kind: 'folder', title: 'Footage folder' }); if (f) { $('#nFootage').value = f; logStatus(); } };
 $('#newDlg').addEventListener('close', async () => {
   if ($('#newDlg').returnValue !== 'ok') return;
   const name = $('#nName').value.trim(), footage = $('#nFootage').value, script = $('#nScript').value;

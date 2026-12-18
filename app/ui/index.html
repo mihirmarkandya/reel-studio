@@ -41,6 +41,9 @@
     <label>Footage folder
       <div class="row"><input id="nFootage" readonly placeholder="Choose the folder with your clips"><button type="button" id="nPick">Choose…</button></div>
     </label>
+    <div id="nLog" class="muted" style="font-size:13px;margin:-4px 0 10px" hidden>
+      <span id="nLogText"></span> <button type="button" class="small" id="nCopy">Copy labelling prompt</button>
+    </div>
     <label>Script <small>one line per shot · a line in [brackets] is a picture-only shot</small><textarea id="nScript" rows="10"></textarea></label>
     <div class="row end"><button value="cancel" class="ghost">Cancel</button><button id="nCreate" value="ok" class="primary">Create</button></div>
   </form>

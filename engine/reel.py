@@ -69,6 +69,9 @@ def main():
     a = sub.add_parser('export', help='final 1080×1920 to your finished folder'); a.add_argument('reel')
     a.add_argument('--no-captions', action='store_true')
 
+    a = sub.add_parser('label', help='label a footage folder: check | scan (contact sheets) | merge (descriptions → Shot_Log.csv)')
+    a.add_argument('what', choices=['check', 'scan', 'merge']); a.add_argument('folder')
+    a.add_argument('file', nargs='?'); a.add_argument('--limit', type=int); a.add_argument('--overwrite', action='store_true')
     sub.add_parser('checkkey', help='check the Claude API key (free)')
     sub.add_parser('info', help='settings (JSON, for the app)'); sub.add_parser('list', help='all reels (JSON)')
     for n in ('show', 'footage'):
@@ -83,6 +86,11 @@ def main():
         return app_api.info_cmd()
     if x.cmd == 'checkkey':
         return app_api.checkkey_cmd()
+    if x.cmd == 'label':
+        import label
+        if x.what == 'merge' and not x.file:
+            die('Say which descriptions file to merge: reel label merge FOLDER descriptions.json')
+        return label.dispatch(x)
     if x.cmd == 'list':
         return app_api.list_cmd()
     if x.cmd == 'new':
