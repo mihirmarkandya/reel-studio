@@ -85,6 +85,14 @@ ipcMain.handle('labelPrompt', (e, folder) => {
   require('electron').clipboard.writeText(tpl.split('{{REEL}}').join(reel).split('{{FOLDER}}').join(folder));
   return true;
 });
+// Delete a reel = move its folder to the Trash (recoverable). Only folders inside the reels folder; footage is never touched.
+ipcMain.handle('trashReel', async (e, dir) => {
+  if (!INFO) INFO = await engine(['info']);
+  const root = fs.realpathSync(INFO.settings.reels_folder), target = fs.realpathSync(dir);
+  if (!target.startsWith(root + path.sep) || !fs.existsSync(path.join(target, 'project.json'))) return { error: 'That is not one of your reels.' };
+  await shell.trashItem(target);
+  return { ok: true };
+});
 ipcMain.handle('key:save', async (e, key) => {
   key = String(key || '').trim();
   if (!key) { try { execFileSync('security', ['delete-generic-password', ...KC], { stdio: 'ignore' }); } catch (err) {} return { saved: false }; }

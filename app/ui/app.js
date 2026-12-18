@@ -47,7 +47,12 @@ async function home() {
     if (!list.length) box.append(h('div', { class: 'empty' }, group === 'Done' ? 'Finished reels appear here.' : 'No reels yet. Press New reel.'));
     for (const r of list) {
       const last = [...STEPS].reverse().find(([k]) => r.steps[k]);
-      box.append(h('div', { class: 'card', onclick: () => open(r.dir) }, h('b', {}, r.name),
+      const del = h('button', { class: 'cardx', title: 'Move this reel to the Trash', onclick: async e => {
+        e.stopPropagation();
+        if (!confirm(`Move "${r.name}" to the Trash?\n\nYour footage is not touched. You can get the reel back from the Trash.`)) return;
+        const res = await rs.trashReel(r.dir); if (res.error) return alert(res.error); home();
+      } }, '✕');
+      box.append(h('div', { class: 'card', onclick: () => open(r.dir) }, del, h('b', {}, r.name),
         h('div', { class: 'muted' }, `${r.lines} lines · ${r.updated || ''}`), h('div', { style: 'margin-top:8px' },
           h('span', { class: 'chip' + (last ? ' ok' : '') }, last ? '✓ ' + last[1] : 'Just started'))));
     }

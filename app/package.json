@@ -1,7 +1,7 @@
 {
   "name": "reel-studio",
   "productName": "Reel Studio",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Script to finished vertical reel, on your Mac.",
   "main": "main.js",
   "private": true,

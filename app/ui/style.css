@@ -25,7 +25,7 @@ small { color: var(--dim); font-weight: 400; }
 #home { flex: 1; overflow: auto; padding: 24px 32px; }
 #home section { margin-bottom: 28px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; }
+.card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; }
 .card:hover { border-color: #44444c; }
 .card b { display: block; font-size: 15px; margin-bottom: 4px; }
 .chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #2a2a2f; color: var(--dim); }
@@ -110,3 +110,7 @@ dialog label > input, dialog label > textarea, dialog label > .row { margin-top:
 @keyframes scrubload { to { background-position: -200% 0; } }
 .clip:hover .scrub img { border-color: var(--accent); }
 .clip .scrub img { margin-bottom: 0; }
+
+.cardx { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: transparent; color: var(--dim); border: 0; opacity: 0; font-size: 13px; }
+.card:hover .cardx { opacity: 1; }
+.cardx:hover { background: #3a2226; color: #ff8a8a; }
