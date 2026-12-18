@@ -65,11 +65,14 @@ def script_cmd(reel, path):
         f.write('\n'.join(lines) + '\n')
     shots = reel.p.get('shots') or []
     if shots:
-        last = shots[-1]
-        reel.p['shots'] = [dict(shots[i] if i < len(shots) else last, line=i) for i in range(len(lines))]
+        # lines keep the shot they had; new lines start empty (never a copy of the last clip)
+        reel.p['shots'] = [dict(shots[i], line=i) if i < len(shots) and shots[i] else None for i in range(len(lines))]
     reel.done('script')
-    if shots:
+    if shots and all(reel.p['shots']):
         reel.done('shots')
+    elif shots:
+        reel.p['steps']['shots'] = None
+        reel.save()
     if reel.p.get('voice') and os.path.exists(reel.path(reel.p['voice']['file'])):
         import voice
         voice.finish(reel)
