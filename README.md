@@ -1,6 +1,8 @@
 # Reel Studio
 
-**App:** double-click `Open Reel Studio.command` (first time: `cd app && npm install`).
+**Just want to use it?** Download the `.dmg` from the [Releases page](../../releases) and follow [INSTALL.md](INSTALL.md) (Apple-chip Macs; one "Open Anyway" click the first time).
+
+**Developers:** double-click `Open Reel Studio.command` (first time: `scripts/setup-dev.sh`, then `cd app && npm install`). Build the .dmg with `scripts/build-dmg.sh`. Licences: [LICENSES.md](LICENSES.md).
 
 One project per reel: script → shots → voice → rough cut → stabilise → colour → captions → music → export (1080×1920).
 Original footage is only ever read. Phase (a): a command, `./reel`. The app window comes in phase (b).
