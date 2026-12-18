@@ -1,0 +1,16 @@
+{
+  "name": "reel-studio",
+  "productName": "Reel Studio",
+  "version": "0.1.0",
+  "description": "Script to finished vertical reel, on your Mac.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.8.1"
+  },
+  "author": "Mihir Markandya"
+}

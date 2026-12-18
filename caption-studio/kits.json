@@ -1,0 +1,94 @@
+[
+ {
+  "id": "mihir",
+  "name": "Mihir",
+  "fonts": [
+   "Inter",
+   "Futura",
+   "Instrument Serif",
+   "Aparika"
+  ],
+  "colors": [
+   "#ffffff",
+   "#ffd36b"
+  ],
+  "spacing": -3,
+  "lineH": 0.9,
+  "animIn": "words-cut",
+  "looks": [
+   {
+    "name": "Tight Inter",
+    "s": {
+     "font": "Inter",
+     "weight": 800,
+     "color": "#ffffff",
+     "accent": "#ffd400",
+     "stroke": "#000000",
+     "shadow": "none",
+     "shadowColor": "#000000",
+     "bg": false,
+     "bgColor": "#ffffff",
+     "bgOpacity": 1,
+     "spacing": -3,
+     "lineH": 0.9,
+     "upper": false,
+     "align": "center",
+     "opacity": 1,
+     "animIn": "words-cut",
+     "animOut": "fade",
+     "animDur": 0.3,
+     "idle": "none",
+     "strokeRel": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "aparika",
+  "name": "Aparika",
+  "fonts": [
+   "Aparika",
+   "Patrick Hand",
+   "Futura",
+   "Instrument Serif"
+  ],
+  "colors": [
+   "#ffffff",
+   "#ffd400",
+   "#ffd36b",
+   "#d9b8ff",
+   "#ec0909",
+   "#151518"
+  ],
+  "spacing": 2,
+  "lineH": 1.15,
+  "animIn": "words",
+  "looks": [
+   {
+    "name": "Handwritten",
+    "s": {
+     "font": "Aparika",
+     "weight": 400,
+     "color": "#ffffff",
+     "accent": "#ffd36b",
+     "stroke": "#2b1d12",
+     "shadow": "soft",
+     "shadowColor": "#000000",
+     "bg": false,
+     "bgColor": "#000000",
+     "bgOpacity": 0.6,
+     "spacing": 2,
+     "lineH": 1.15,
+     "upper": false,
+     "align": "center",
+     "opacity": 1,
+     "animIn": "words",
+     "animOut": "none",
+     "animDur": 0.3,
+     "idle": "none",
+     "strokeRel": 0
+    }
+   }
+  ]
+ }
+]

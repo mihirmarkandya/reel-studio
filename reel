@@ -1,0 +1,4 @@
+#!/bin/zsh
+# Reel Studio engine. Usage: ./reel --help
+HERE="${0:A:h}"
+exec "$HERE/.venv/bin/python" "$HERE/engine/reel.py" "$@"

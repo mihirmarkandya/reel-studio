@@ -1,0 +1,31 @@
+# Never commit: footage, voice recordings, music, models, keys, personal settings, reel folders
+*.mov
+*.MOV
+*.mp4
+*.m4v
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.trf
+.env
+*.key
+settings.json
+.venv/
+__pycache__/
+.DS_Store
+bin/
+caption-studio/bin/
+caption-studio/models/
+caption-studio/projects/
+caption-studio/work/
+caption-studio/exports/
+caption-studio/fonts/user/*
+!caption-studio/fonts/user/.keep
+Reel Studio/
+app/node_modules/
+build/
+dist/
+*.dmg
+.agentpack/
+.DS_Store

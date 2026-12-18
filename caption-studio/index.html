@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caption Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bricolage+Grotesque:wght@400;600;800&family=Bungee&family=DM+Serif+Display&family=Fraunces:wght@400;700;900&family=Inter:wght@400;600;800&family=Instrument+Serif&family=Patrick+Hand&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;800&family=Outfit:wght@400;600;800&family=Manrope:wght@400;600;800&family=Albert+Sans:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;800&family=Sora:wght@400;600;800&family=Quicksand:wght@500;700&family=Oswald:wght@400;600&family=Pangolin&family=Kode+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bowlby+One&family=Chivo:wght@400;900&family=Epilogue:wght@400;800&family=Gravitas+One&family=Koulen&family=Mitr:wght@400;600&family=Racing+Sans+One&family=Smooch+Sans:wght@700;900&family=Ultra&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Bodoni+Moda:wght@400;700&family=Cinzel:wght@400;700&family=Cormorant:wght@500;700&family=Limelight&family=Special+Elite&family=VT323&family=Michroma&family=Aboreto&family=Fruktur&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Permanent+Marker&family=Knewave&family=Kavoon&family=Erica+One&family=Chela+One&family=Freckle+Face&family=Rubik+Dirt&family=Pixelify+Sans:wght@400;700&family=Silkscreen:wght@400;700&family=Press+Start+2P&family=Monoton&family=Climate+Crisis&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Kalam:wght@400;700&family=Gochi+Hand&family=Shadows+Into+Light&family=Reenie+Beanie&family=Pacifico&family=Lobster&family=Mr+Dafoe&family=Yesteryear&family=Parisienne&family=Norican&family=Oregano&family=Sofia&family=Rochester&display=swap" rel="stylesheet">
+<style>
+  @font-face{font-family:"Aparika";src:url("fonts/Aparika_english_v1-Regular.ttf") format("truetype")}
+  :root{--bg:#121214;--panel:#1b1b1f;--line:#2a2a30;--txt:#e8e8ea;--mute:#8b8b94;--acc:#ffd400;--sel:#4da3ff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:13px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+  button,select,input,textarea{font:inherit;color:inherit}
+  button{background:#26262c;border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
+  button:hover{background:#2f2f36}
+  button.primary{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+  button.primary:hover{filter:brightness(1.05)}
+  button:disabled{opacity:.45;cursor:default}
+  select,input[type=number],input[type=text],textarea{background:#111114;border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+  input[type=color]{width:30px;height:26px;border:1px solid var(--line);border-radius:6px;background:none;padding:1px;cursor:pointer}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  #app{display:grid;height:100vh;grid-template-rows:50px 1fr 200px;grid-template-columns:250px 1fr 330px}
+  header{grid-column:1/4;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font:800 15px 'Bricolage Grotesque',sans-serif;margin:0 10px 0 0;letter-spacing:.2px}
+  header .sp{flex:1}
+  #status{color:var(--mute);font-size:12px;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #left{grid-row:2;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  #left .tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
+  #left .tools button{flex:1 1 45%;font-size:12px}
+  #list{overflow:auto;flex:1;padding:6px}
+  .item{padding:7px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent;margin-bottom:3px}
+  .item:hover{background:#232329}
+  .item.on{border-color:var(--sel);background:#1d2633}
+  .item .t{color:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
+  .item .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #stageWrap{grid-row:2;grid-column:2;display:flex;flex-direction:column;min-width:0;min-height:0}
+  #stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;background:#0b0b0c}
+  #frame{position:relative;display:none}
+  #frame video,#frame canvas{position:absolute;inset:0;width:100%;height:100%}
+  #frame video{dynamic-range-limit:standard} /* HDR highlights would outshine the captions and make white look grey */
+  #overlay{cursor:default}
+  #drop{position:absolute;inset:24px;border:2px dashed #3a3a42;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);text-align:center}
+  #drop b{color:var(--txt);font:800 20px 'Bricolage Grotesque',sans-serif}
+  #drop.hover{border-color:var(--acc);color:var(--txt)}
+  #transport{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line);background:var(--panel)}
+  #time{font-variant-numeric:tabular-nums;color:var(--mute);min-width:120px}
+  #selbox{position:absolute;border:1.5px dashed var(--sel);pointer-events:none;display:none;transform-origin:center}
+  #selbox .h{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--sel);pointer-events:auto}
+  #selbox .h.scale{right:-8px;bottom:-8px;cursor:nwse-resize}
+  #selbox .h.rot{left:50%;top:-34px;margin-left:-7px;cursor:grab}
+  #selbox .h.rot::after{content:"";position:absolute;left:4px;top:12px;width:2px;height:20px;background:var(--sel)}
+  #selbox .h.curve{left:50%;bottom:-8px;margin-left:-7px;cursor:ns-resize;background:var(--acc);border-color:#111;border-radius:3px}
+  #right{grid-row:2/4;grid-column:3;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:12px}
+  #right h3{margin:16px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+  #right h3:first-child{margin-top:0}
+  #stBar{position:sticky;top:-12px;z-index:5;margin:-12px -12px 10px;padding:9px 12px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px}
+  #stBar button{font-size:12px;padding:4px 9px}#stBar button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}#stLine{border-radius:7px 0 0 7px}#stWords{border-radius:0 7px 7px 0;margin-left:-1px}
+  #stWhat{font-size:12px;color:var(--mute);overflow-wrap:anywhere}.oneWord #stWhat{color:#8fc5ff}
+  .oneWord .lineOnly{display:none!important}.oneWord #right h3.forLine::after{content:" · whole line";text-transform:none;letter-spacing:0;font-weight:400}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .row label{width:78px;color:var(--mute);flex:none}
+  .row .v{width:40px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;flex:none;font-size:12px}
+  .row > select,.row > input[type=number]{flex:1;min-width:0}
+  textarea{width:100%;min-height:64px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chips button{font-size:12px;padding:4px 8px}
+  #kitBar{display:flex;align-items:center;gap:0;margin-left:4px}
+  #kitBar button{border-radius:0;margin-left:-1px;white-space:nowrap}#kitBar button:first-of-type{border-radius:7px 0 0 7px;margin-left:6px}#kitBar button:last-of-type{border-radius:0 7px 7px 0}
+  #kitBar button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+  .sw{width:26px;height:26px;padding:0!important;border-radius:50%;border:2px solid #55555e}.sw:hover{border-color:#fff}
+  .kitOnly{display:none}.kitOn .kitOnly{display:block}.kitOn .noKit{display:none}.kitOn .chips.kitOnly{display:flex}
+  #kitBox{border:1px solid var(--line);border-radius:9px;padding:9px;margin-top:12px}
+  .chips button.on{border-color:var(--acc);color:var(--acc)}
+  #kitModal .box{max-height:92vh;overflow:auto}
+  #kitModal h4{margin:14px 0 6px;font-size:12px}
+  #transport{flex-wrap:wrap}#mvBar button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}#mvLine{border-radius:7px 0 0 7px}#mvWords{border-radius:0 7px 7px 0;margin-left:-1px}
+  #colPop{position:fixed;z-index:60;width:276px;padding:12px;background:#1d1d22;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #000a;display:none}
+  #colPop h4{margin:10px 0 5px;font-size:11px;font-weight:500;color:var(--mute)} #colUsedBox h4{margin-top:0}
+  #colPop .g{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+  #colPop .g button{padding:0;min-width:0;height:22px;border-radius:5px;border:1px solid #ffffff26}
+  #colPop .g button:hover{transform:scale(1.15)} #colPop .g button.on{outline:2px solid #fff;outline-offset:1px}
+  #colNow{display:flex;align-items:center;gap:8px;margin-top:10px} #colNow i{width:26px;height:26px;border-radius:6px;border:1px solid #ffffff40}
+  #colNow input[type=text]{width:86px} #colPick.on{background:var(--acc);color:#111}
+  #loupe{position:fixed;z-index:70;width:54px;height:54px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000,0 4px 14px #000a;pointer-events:none;display:none}
+  body.picking #overlay,body.picking #selbox{cursor:crosshair}
+  #cutModal{position:fixed;inset:0;z-index:80;background:#101013;display:none;flex-direction:column}
+  #cutModal .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)} #cutModal .bar:last-child{border:0;border-top:1px solid var(--line)}
+  #cutTabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+  #cutBox{flex:1;min-height:0;position:relative;overflow:hidden} #cutCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  #cutBusy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;padding:12px 18px;border-radius:10px;text-align:center;display:none;pointer-events:none} #cutHint{flex:1;min-width:200px;margin:0}
+  #wordLooks button.on{border-color:var(--acc);color:var(--acc)}
+  .hint{color:var(--mute);font-size:11.5px;margin:4px 0 0}
+  #empty{color:var(--mute);padding:20px 4px;text-align:center}
+  #tl{grid-row:3;grid-column:1/3;border-top:1px solid var(--line);display:flex;flex-direction:column;min-width:0;background:#151518}
+  #tlbar{display:flex;align-items:center;gap:10px;padding:5px 10px;color:var(--mute);font-size:12px}
+  #tlbar input[type=range]{width:140px}
+  #tlScroll{flex:1;overflow-x:auto;overflow-y:auto;position:relative}
+  #tlInner{position:relative;height:100%;min-height:100%}
+  #ruler{position:sticky;top:0;height:20px;border-bottom:1px solid var(--line);background:#151518;z-index:2}
+  #ruler span{position:absolute;top:3px;font-size:10px;color:var(--mute);transform:translateX(3px)}
+  #ruler i{position:absolute;bottom:0;width:1px;height:6px;background:#444}
+  .blk{position:absolute;height:30px;border-radius:6px;background:#2b3a52;border:1px solid #3f5677;padding:0 8px;font-size:12px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;user-select:none}
+  .blk.on{background:#3b5a8a;border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+  .blk::before,.blk::after{content:"";position:absolute;top:0;bottom:0;width:6px;cursor:ew-resize}
+  .blk::before{left:0}.blk::after{right:0}
+  #playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);z-index:3;pointer-events:none}
+  #modal,.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10}
+  #modal .box,.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;width:520px}
+  #modal textarea{min-height:180px}
+  #exportBox{display:none;align-items:center;gap:8px}
+  #bar{width:140px;height:6px;background:#2a2a30;border-radius:3px;overflow:hidden}
+  #bar div{height:100%;width:0;background:var(--acc)}
+  /* narrow window (e.g. Claude's browser pane): give the video the room; caption list and tools move to the bottom */
+  @media (max-width:950px){
+    #app{grid-template-rows:auto minmax(0,1fr) 120px 125px;grid-template-columns:minmax(0,1fr) clamp(220px,40vw,320px)}
+    header{grid-column:1/3;flex-wrap:wrap;gap:6px;padding:6px 8px}
+    header h1,#status{display:none}
+    header button{font-size:12px;padding:5px 8px;white-space:nowrap}
+    #exportBox{order:9}
+    #stageWrap{grid-column:1}
+    #right{grid-row:2;grid-column:2;padding:10px}#stBar{top:-10px;margin:-10px -10px 10px}
+    .row label{width:56px}
+    #transport .hint{display:none}
+    #tl{grid-row:3;grid-column:1/3}
+    #tlbar span:last-child{display:none}
+    #left{grid-row:4;grid-column:1/3;flex-direction:row;border-right:0;border-top:1px solid var(--line)}
+    #left .tools{flex:0 0 46%;align-content:flex-start;overflow:auto;border-bottom:0;border-right:1px solid var(--line);gap:5px;padding:7px}
+    #left .tools button{flex:1 1 30%;padding:4px 5px;font-size:11px}
+    #modal .box,.modal .box{width:min(520px,94vw)}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Caption Studio</h1>
+    <button id="openBtn">Open video</button>
+    <input type="file" id="fileIn" accept="video/*" hidden>
+    <button id="undoBtn" title="Undo (⌘Z)">Undo</button>
+    <button id="redoBtn" title="Redo (⇧⌘Z)">Redo</button>
+    <label style="display:flex;gap:5px;align-items:center;color:var(--mute)"><input type="checkbox" id="safeT" checked> Reels safe zone</label>
+    <span id="kitBar" title="Pick a kit to work with only its fonts, colours and looks"></span>
+    <button id="diskSave" style="display:none;background:none;border:none;color:var(--mute);font-size:12px;cursor:pointer" title="Every change is saved to this file on your Mac. Click to show it in Finder."></button>
+    <span class="sp"></span>
+    <span id="status"></span>
+    <span id="exportBox"><span id="bar"><div></div></span><span id="pct"></span></span>
+    <button id="revealBtn" style="display:none">Show in Finder</button>
+    <button id="expOverlay" title="Transparent ProRes 4444 .mov with only the captions: drop it on a track above your clip in DaVinci">Overlay .mov (DaVinci)</button>
+    <button id="expBurn" class="primary" title="Your video with the captions burned in: import into Edits">Export MP4</button>
+  </header>
+
+  <aside id="left">
+    <div class="tools">
+      <button id="acBtn" class="primary" style="flex-basis:100%" title="Listen to the video and make captions automatically (on-device)">🎙 Auto-caption</button>
+      <button id="addBtn" title="Add a caption at the playhead (N)">+ Caption</button>
+      <button id="scriptBtn">Paste script</button>
+      <button id="srtBtn">Import SRT</button>
+      <input type="file" id="srtIn" accept=".srt,.vtt,text/plain" hidden>
+      <button id="mixBtn" title="Give every caption a different playful position, tilt, curve, colour and entrance">Playful mix ✦</button>
+      <button id="saveBtn">Save project</button>
+      <button id="loadBtn">Load project</button>
+      <input type="file" id="projIn" accept=".json" hidden>
+    </div>
+    <div id="list"></div>
+  </aside>
+
+  <section id="stageWrap">
+    <div id="stage">
+      <div id="drop"><b>Drop a video here</b><span>or click “Open video”. Nothing leaves your Mac.</span></div>
+      <div id="frame">
+        <video id="video" playsinline preload="auto"></video>
+        <canvas id="overlay"></canvas>
+        <div id="selbox"><div class="h rot" data-h="rot" title="Rotate (hold ⇧ to snap)"></div><div class="h scale" data-h="scale" title="Drag to resize"></div><div class="h curve" data-h="curve" title="Drag up/down to curve the text"></div></div>
+      </div>
+    </div>
+    <div id="transport">
+      <button id="playBtn" style="width:70px">Play</button>
+      <span id="time">0:00.00 / 0:00.00</span>
+      <span id="mvBar" style="display:flex;align-items:center;gap:0"><span style="color:var(--mute);margin-right:6px">Move</span><button id="mvLine" title="Dragging moves the whole caption">Whole line</button><button id="mvWords" title="Drag each word anywhere. It still appears when it is spoken">Each word</button></span>
+      <button id="mvBack" style="display:none" title="Put this caption's words back in a line">Back in line</button>
+      <span class="hint">Drag captions on the video · corner = size · top = rotate · yellow = curve · *word* = accent colour</span>
+    </div>
+  </section>
+
+  <aside id="right">
+    <div id="empty">Select a caption to style it, or press <b>+ Caption</b>.</div>
+    <div id="insp" style="display:none">
+      <div id="stBar"><span style="display:flex"><button id="stLine" title="The controls below change the whole caption">Whole line</button><button id="stWords" title="The controls below change only the word you picked">Each word</button></span><span id="stWhat"></span></div>
+      <h3 class="forLine">Text</h3>
+      <textarea data-k="text" id="txt" placeholder="Type… wrap a word in *stars* to colour it"></textarea>
+      <div class="row" style="margin-top:8px"><label>Start</label><input type="number" data-k="start" step="0.05" min="0"><button id="inBtn" title="Set start to playhead ([)">⇤ now</button></div>
+      <div class="row"><label>End</label><input type="number" data-k="end" step="0.05" min="0"><button id="outBtn" title="Set end to playhead (])">now ⇥</button></div>
+
+      <div id="kitBox">
+        <div class="kitOnly" id="kitStuff">
+          <b id="kitTitle"></b>
+          <p class="hint">Fonts</p><div class="chips" id="kFonts"></div>
+          <p class="hint">Colours</p><div class="chips" id="kCols"></div>
+          <p class="hint">Looks</p><div class="chips" id="kLooks"></div>
+          <p class="hint">Spacing <span id="kSp"></span></p><div class="chips"><button id="kSpOne">Use here</button><button id="kSpAll">Use on all captions</button></div>
+          <div style="border-top:1px solid var(--line);margin:10px 0 8px"></div>
+        </div>
+        <b>Add from this caption to a kit</b>
+        <div class="chips" id="tagWhat" style="margin:6px 0">
+          <button data-t="fonts" class="on">Font</button><button data-t="colors" class="on">Colours</button><button data-t="spacing">Spacing</button><button data-t="look">Whole look</button>
+        </div>
+        <div class="chips" id="tagTo"></div>
+      </div>
+
+      <h3>Words <span style="text-transform:none;letter-spacing:0;font-weight:400">· click one to style it on its own</span></h3>
+      <div class="chips" id="wordChips"></div>
+      <div id="wordCtl" style="display:none;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px">
+        <div class="row"><label>Font</label><select data-w="font" id="wFont"><option value="">Same as caption</option></select></div>
+        <div class="chips kitOnly" id="wkFonts" style="margin-bottom:8px"></div>
+        <div class="row"><label>Size ×</label><input type="range" data-w="k" min="0.4" max="3" step="0.05"><span class="v" data-wv="k"></span></div>
+        <div class="row"><label>Lift</label><input type="range" data-w="dy" min="-1.5" max="1.5" step="0.05"><span class="v" data-wv="dy"></span></div>
+        <div class="row"><label>Tilt</label><input type="range" data-w="rot" min="-45" max="45" step="1"><span class="v" data-wv="rot"></span></div>
+        <div class="row"><label>Colour</label><input type="color" data-w="color"><button id="wColorReset">Default</button></div>
+        <div class="chips kitOnly" id="wkCols" style="margin-bottom:8px"></div>
+        <div class="row"><label>Appears at</label><span id="wTime" style="flex:1;font-variant-numeric:tabular-nums"></span><button id="wEarlier" title="Earlier">◀</button><button id="wNow" title="Make this word appear at the playhead">now</button><button id="wLater" title="Later">▶</button></div>
+        <div class="chips"><button id="wReset">Reset this word</button></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--mute)">Letters · click one to size or move it on its own (or ⌥-click / ⌥-drag it on the video)</div>
+        <div class="chips" id="letChips" style="margin-top:4px"></div>
+        <div id="letCtl" style="display:none;margin-top:8px;padding:8px;border:1px dashed var(--acc);border-radius:8px">
+          <div class="row"><label>Size ×</label><input type="range" data-l="k" min="0.3" max="3" step="0.05"><span class="v" data-lv="k"></span></div>
+          <div class="row"><label>Shift ↔</label><input type="range" data-l="dx" min="-1.5" max="1.5" step="0.02"><span class="v" data-lv="dx"></span></div>
+          <div class="row"><label>Lift ↕</label><input type="range" data-l="dy" min="-1.5" max="1.5" step="0.02"><span class="v" data-lv="dy"></span></div>
+          <div class="row"><label>Tilt</label><input type="range" data-l="rot" min="-60" max="60" step="1"><span class="v" data-lv="rot"></span></div>
+          <div class="row"><label>Colour</label><input type="color" data-l="color"><button id="lColorReset">Default</button></div>
+          <div class="chips kitOnly" id="lkCols" style="margin-bottom:8px"></div>
+          <div class="chips"><button id="lReset">Reset this letter</button><button id="lResetAll">Reset all letters in word</button></div>
+        </div>
+      </div>
+      <p class="hint">“Word by word” in Motion makes each word pop in when it’s spoken.</p>
+
+      <h3>Quick looks</h3>
+      <p class="hint" style="margin:0 0 5px">Words come in as you say them</p>
+      <div class="chips" id="wordLooks">
+        <button data-a="words" title="Each whole word pops in when it is spoken">Word by word</button>
+        <button data-a="words-cut" title="Each whole word just appears when it is spoken, no bounce">Word by word, no bounce</button>
+        <button data-a="words-solo" title="Only the word being spoken is on screen">One word at a time</button>
+        <button id="wordsAll" title="Give every caption the word style of this one">Use on all captions</button>
+      </div>
+      <p class="hint" style="margin:9px 0 5px">Style</p>
+      <div class="chips" id="presets"></div>
+
+      <h3>Type</h3>
+      <div class="row"><label>Font</label><select data-k="font" id="fontSel"></select></div>
+      <details id="fontGal" class="noKit" style="margin-bottom:8px"><summary style="cursor:pointer;color:var(--mute)">See every font</summary><div id="fontGalBox" style="max-height:260px;overflow:auto"></div></details>
+      <div class="row"><label>Weight</label><select data-k="weight" data-t="n"><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option><option>900</option></select><button id="fontUp" title="Use your own .ttf/.otf/.woff2">+ font</button><input type="file" id="fontIn" accept=".ttf,.otf,.woff,.woff2" hidden></div>
+      <div class="row"><label>Size</label><input type="range" data-k="size" data-t="n" min="12" max="500" step="1"><span class="v" data-v="size"></span></div>
+      <div class="row"><label>Spacing</label><input type="range" data-k="spacing" data-t="n" min="-10" max="60" step="1"><span class="v" data-v="spacing"></span></div>
+      <div class="row lineOnly"><label>Line height</label><input type="range" data-k="lineH" data-t="n" min="0.7" max="2" step="0.05"><span class="v" data-v="lineH"></span></div>
+      <div class="row lineOnly"><label title="Space lines by the letters you can see (good with big serif words). Off uses Line height.">Line gap</label><input type="range" id="inkGapR" min="0" max="0.6" step="0.01"><span class="v" id="inkGapV">off</span><button id="inkGapOff" title="Go back to Line height">off</button></div>
+      <div class="row"><label class="lineOnly">Align</label><select class="lineOnly" data-k="align"><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select><label style="width:auto"><input type="checkbox" data-k="upper"> CAPS</label></div>
+
+      <h3 class="forLine">Depth</h3>
+      <div class="chips"><button id="behindPick">Put behind something…</button><button id="behindDel">Remove</button></div>
+      <label id="behindRow" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="behindOn"><span>Behind <span id="behindName"></span></span></label>
+      <p class="hint" id="behindNote" style="margin-top:6px"></p>
+
+      <h3>Shape</h3>
+      <div class="row"><label>Curve</label><input type="range" data-k="curve" data-t="n" min="-100" max="100" step="1"><span class="v" data-v="curve"></span></div>
+      <div class="row"><label>Wave</label><input type="range" data-k="wave" data-t="n" min="0" max="100" step="1"><span class="v" data-v="wave"></span></div>
+      <div class="row"><label>Rotate</label><input type="range" data-k="rot" data-t="n" min="-180" max="180" step="1"><span class="v" data-v="rot"></span></div>
+      <div class="row"><label>Opacity</label><input type="range" data-k="opacity" data-t="n" min="0.1" max="1" step="0.05"><span class="v" data-v="opacity"></span></div>
+
+      <h3>Colour</h3>
+      <div class="row"><label>Text</label><input type="color" data-k="color"><span class="lineOnly" style="color:var(--mute);margin-left:8px">*Starred*</span><input class="lineOnly" type="color" data-k="accent" title="Colour for *starred* words"></div>
+      <div class="row"><label>Outline</label><input type="color" data-k="stroke"><input type="range" data-k="strokeW" data-t="n" min="0" max="40" step="1"><span class="v" data-v="strokeW"></span></div>
+      <div class="row"><label>Shadow</label><select data-k="shadow"><option value="none">None</option><option value="soft">Soft</option><option value="hard">Hard (sticker)</option></select><input type="color" data-k="shadowColor"></div>
+      <div class="row"><label>Background</label><input type="checkbox" data-k="bg"><input type="color" data-k="bgColor"><input type="range" data-k="bgOpacity" data-t="n" min="0" max="1" step="0.05"></div>
+
+
+      <h3 class="forLine">Motion</h3>
+      <div class="row"><label>In</label><select data-k="animIn" class="anims"></select></div>
+      <div class="row"><label>Out</label><select data-k="animOut" class="anims"></select></div>
+      <div class="row"><label>Speed</label><input type="range" data-k="animDur" data-t="n" min="0.08" max="1" step="0.02"><span class="v" data-v="animDur"></span></div>
+      <div class="row"><label>While on</label><select data-k="idle"><option value="none">Still</option><option value="wobble">Wobble</option><option value="float">Float</option><option value="pulse">Pulse</option><option value="shake">Shake</option></select></div>
+
+      <h3 class="forLine">Caption</h3>
+      <div class="chips">
+        <button id="dupBtn" title="⌘D">Duplicate</button>
+        <button id="rerollBtn">Re-roll look</button>
+        <button id="copyStyle">Copy style</button>
+        <button id="pasteStyle">Paste style</button>
+        <button id="allStyle">Style → all</button>
+        <button id="delBtn" title="Delete">Delete</button>
+      </div>
+      <p class="hint">Keys: Space play · N new · ⌘D duplicate · Delete · arrows nudge (⇧ = 10×) · [ ] set start/end · ⌘Z undo</p>
+    </div>
+  </aside>
+
+  <section id="tl">
+    <div id="tlbar"><span>Timeline</span><span>zoom</span><input type="range" id="zoom" min="15" max="400" value="90"><span class="hint" style="margin:0">Drag blocks to move · drag edges to trim · click the ruler to seek</span></div>
+    <div id="tlScroll"><div id="tlInner"><div id="ruler"></div><div id="lanes"></div><div id="playhead"></div></div></div>
+  </section>
+</div>
+
+<div id="modal"><div class="box">
+  <h3 style="margin:0 0 6px">Paste script</h3>
+  <p class="hint" style="margin:0 0 10px">One caption per line, starting at the playhead. Or set “words each” to chop the whole text into short punchy captions.</p>
+  <textarea id="scriptTxt" placeholder="first line&#10;second line&#10;…"></textarea>
+  <div class="row" style="margin-top:10px"><label>Seconds each</label><input type="number" id="secEach" value="1.2" step="0.1" min="0.2"><label style="width:auto">Words each</label><input type="number" id="wordsEach" value="0" min="0" step="1" style="width:60px"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="scriptCancel">Cancel</button><button class="primary" id="scriptOk">Add captions</button></div>
+</div></div>
+
+<div id="kitModal" class="modal"><div class="box">
+  <div style="display:flex;gap:8px;align-items:center"><div class="chips" id="kmTabs"></div><span style="flex:1"></span><button class="primary" id="kmDone">Done</button></div>
+  <div class="row" style="margin-top:12px"><label>Kit name</label><input type="text" id="kmName" maxlength="24" style="flex:1"></div>
+  <h4>Fonts <span class="hint">· click to add or take out</span></h4>
+  <div id="kmFonts" style="max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px 8px"></div>
+  <div class="chips" style="margin-top:6px"><button id="kmFontUp">+ Add my own font file</button></div>
+  <h4>Colours <span class="hint">· click one to take it out</span></h4>
+  <div class="chips" style="align-items:center"><span class="chips" id="kmCols"></span><input type="color" id="kmCol" value="#ffd400"><button id="kmColAdd">+ Add colour</button></div>
+  <h4>Spacing and words</h4>
+  <div class="row"><label>Letters</label><input type="range" id="kmSp" min="-10" max="60" step="1"><span class="v" id="kmSpV"></span></div>
+  <div class="row"><label>Lines</label><input type="range" id="kmLh" min="0.7" max="2" step="0.05"><span class="v" id="kmLhV"></span></div>
+  <div class="row"><label>Words</label><select id="kmAnim"></select></div>
+  <h4>Saved looks <span class="hint">· save one with “Whole look” on a caption</span></h4>
+  <div id="kmLooks"></div>
+</div></div>
+
+<div id="acModal" class="modal"><div class="box">
+  <h3 style="margin:0 0 6px">Auto-caption</h3>
+  <p class="hint" style="margin:0 0 12px">Whisper listens to the audio on this Mac (nothing is uploaded). The first run downloads the speech model once.</p>
+  <div class="row"><label>Language</label><select id="acLang"><option value="auto">Detect automatically</option><option value="en">English</option><option value="hinglish">Hinglish (Roman letters)</option><option value="hi">Hindi (देवनागरी)</option></select></div>
+  <div class="row"><label>Quality</label><select id="acModel"><option value="best">Best (large-v3 turbo)</option><option value="fast">Fast (small)</option></select></div>
+  <div class="row" style="align-items:flex-start"><label style="padding-top:5px">Your script</label><textarea id="acScript" placeholder="Optional. Paste your script: the captions use YOUR words and spelling, and only the timing comes from the audio."></textarea></div>
+  <div class="row"><label>Words each</label><select id="acPer"><option value="1">1 · one punchy word at a time</option><option value="2">2</option><option value="3" selected>3 · snappy</option><option value="5">5</option><option value="8">8 · full phrases</option></select></div>
+  <div class="row"><label></label><label style="width:auto;color:var(--txt)"><input type="checkbox" id="acPunct" checked> Drop full stops and commas</label></div>
+  <div class="row"><label></label><label style="width:auto;color:var(--txt)"><input type="checkbox" id="acReplace" checked> Replace existing captions</label></div>
+  <div class="row"><label></label><label style="width:auto;color:var(--txt)"><input type="checkbox" id="acMix" checked> Then apply Playful mix ✦</label></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button id="acCancel">Cancel</button><button class="primary" id="acOk">Make captions</button></div>
+</div></div>
+
+<div id="colPop">
+  <div id="colUsedBox"><h4>Kit and reel colours</h4><div class="g" id="colUsed"></div></div>
+  <div id="colFrameBox"><h4>From this shot</h4><div class="g" id="colFrame"></div></div>
+  <h4>All colours</h4><div class="g" id="colAll"></div>
+  <h4>Lighter or darker</h4><div class="g" id="colShade"></div>
+  <div id="colNow"><i></i><input type="text" id="colHex" spellcheck="false" title="Colour code, if you have one"><button id="colPick" title="Click anywhere on the video to use that colour">Pick from video</button></div>
+  <div class="chips" style="margin-top:8px;justify-content:flex-end"><button id="colDone">Done</button></div>
+</div><div id="loupe"></div>
+<div id="cutModal">
+  <div class="bar"><b>Put the caption behind</b><span class="chips" id="cutTabs" style="margin:0"><button data-m="people">People</button><button data-m="object">Main object</button><button data-m="draw">Draw around it</button></span>
+    <span style="margin-left:auto;display:flex;gap:6px"><button id="cutOut" title="Zoom out">−</button><button id="cutIn" title="Zoom in">+</button></span></div>
+  <div id="cutBox"><canvas id="cutCv"></canvas><div id="cutBusy"></div></div>
+  <div class="bar"><p class="hint" id="cutHint"></p><button id="cutUndo">Undo point</button><button id="cutCancel">Cancel</button><button id="cutGo" class="primary">Put it behind</button></div>
+</div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const PI = Math.PI;
+const video = $('#video'), overlay = $('#overlay'), octx = overlay.getContext('2d');
+const mctx = document.createElement('canvas').getContext('2d');
+const segmenter = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
+
+const FONT_GROUPS = {
+  Yours: [['Aparika',[400]],['Patrick Hand',[400]]],
+  Simple: [['Inter',[400,600,800]],['Space Grotesk',[500,700]],['Helvetica Neue',[400,700]],['Futura',[500,700]],['Avenir Next',[400,600,700,800]],['DM Sans',[400,600,800]],['Outfit',[400,600,800]],['Manrope',[400,600,800]],['Albert Sans',[400,600,800]],['Plus Jakarta Sans',[400,600,800]],['Sora',[400,600,800]],['Quicksand',[500,700]],['Oswald',[400,600]],['Pangolin',[400]],['Kode Mono',[400,700]]],
+  Bold: [['Anton',[400]],['Archivo Black',[400]],['Bebas Neue',[400]],['Bungee',[400]],['Syne',[600,800]],['Bricolage Grotesque',[400,600,800]],['Bangers',[400]],['Bowlby One',[400]],['Chivo',[400,900]],['Epilogue',[400,800]],['Gravitas One',[400]],['Koulen',[400]],['Mitr',[400,600]],['Racing Sans One',[400]],['Smooch Sans',[700,900]],['Ultra',[400]]],
+  Retro: [['Fraunces',[400,700,900]],['DM Serif Display',[400]],['Instrument Serif',[400]],['Georgia',[400,700]],['American Typewriter',[400,700]],['Playfair Display',[400,700,900]],['Bodoni Moda',[400,700]],['Cinzel',[400,700]],['Cormorant',[500,700]],['Limelight',[400]],['Special Elite',[400]],['VT323',[400]],['Michroma',[400]],['Aboreto',[400]],['Fruktur',[400]],['Didot',[400,700]],['Baskerville',[400,700]]],
+  Playful: [['Luckiest Guy',[400]],['Permanent Marker',[400]],['Knewave',[400]],['Kavoon',[400]],['Erica One',[400]],['Chela One',[400]],['Freckle Face',[400]],['Rubik Dirt',[400]],['Pixelify Sans',[400,700]],['Silkscreen',[400,700]],['Press Start 2P',[400]],['Monoton',[400]],['Climate Crisis',[400]]],
+  Handwritten: [['Caveat',[400,700]],['Kalam',[400,700]],['Gochi Hand',[400]],['Shadows Into Light',[400]],['Reenie Beanie',[400]],['Pacifico',[400]],['Lobster',[400]],['Mr Dafoe',[400]],['Yesteryear',[400]],['Parisienne',[400]],['Norican',[400]],['Oregano',[400]],['Sofia',[400]],['Rochester',[400]],['Bradley Hand',[700]],['Chalkboard SE',[400,700]],['Marker Felt',[400]]],
+};
+const FONTS = Object.values(FONT_GROUPS).flat();
+const ANIMS = [['words','Word by word · pop'],['words-cut','Word by word · just appear'],['words-solo','One word at a time'],['none','None'],['pop','Pop'],['fade','Fade'],['slide','Slide up'],['drop','Drop + bounce'],['spin','Spin'],['zoom','Zoom'],['type','Typewriter']];
+const isWords = c => c.animIn.startsWith('words'); // whole words, each at the moment it is spoken
+const STYLE_KEYS = ['wave','size','font','weight','color','accent','stroke','strokeW','shadow','shadowColor','bg','bgColor','bgOpacity','rot','curve','spacing','lineH','inkGap','upper','align','opacity','animIn','animOut','animDur','idle'];
+
+const S = { kit:'', kitsOk:false, kits:['Mihir','Aparika'].map(n => ({id: n.toLowerCase(), name: n, fonts: [], colors: [], spacing: 2, lineH: 1.15, animIn: 'words', looks: []})),
+  P:null, sel:null, key:null, upload:null, info:null, hist:[], fut:[], clip:null, guides:null, pps:90, job:null };
+
+// ---------- helpers
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+const fmt = t => { t = Math.max(0, t||0); const m = Math.floor(t/60), s = t - m*60; return m + ':' + s.toFixed(2).padStart(5,'0'); };
+const rnd = (a, b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const status = (m) => $('#status').textContent = m || '';
+const caps = () => S.P ? S.P.captions : [];
+const kitNow = () => S.kits.find(k => k.id === S.kit) || null;
+const selC = () => caps().find(c => c.id === S.sel) || null;
+
+// ---------- caption model
+function newCaption(text, start, end) {
+  const P = S.P, base = selC() || caps()[caps().length-1];
+  const c = { id: uid(), text, start, end, x: P.w/2, y: P.h*0.6,
+    size: Math.round(P.h*0.05), font:'Aparika', weight:400, color:'#ffffff', accent:'#ffd400',
+    stroke:'#000000', strokeW: Math.round(P.h*0.004), shadow:'soft', shadowColor:'#000000',
+    bg:false, bgColor:'#000000', bgOpacity:0.6, rot:0, curve:0, wave:0, spacing:0, lineH:1.1, upper:false, align:'center',
+    opacity:1, animIn:'words', animOut:'fade', animDur:0.25, idle:'none' };
+  const kit = kitNow();
+  if (base) { for (const k of STYLE_KEYS) c[k] = base[k]; c.x = base.x; c.y = base.y; }
+  else if (kit) { if (kit.fonts[0]) { c.font = kit.fonts[0]; c.weight = fontWeight(c.font, 400); } if (kit.colors[0]) c.color = kit.colors[0]; if (kit.colors[1]) c.accent = kit.colors[1]; c.spacing = kit.spacing; c.lineH = kit.lineH; c.animIn = kit.animIn; }
+  return c;
+}
+
+// ---------- layout (shared by editor + export, so preview == render)
+// "Patrick Hand" fills in characters a font lacks (Aparika has no digits or - & ( ) @ # %)
+// fam: a word's own font (falls back to the caption's font, then Patrick Hand for missing characters)
+const fontAt = (c, px, fam, wg) => `${wg || c.weight} ${px}px "${fam || c.font}", "${c.font}", "Patrick Hand", "Apple Color Emoji", sans-serif`;
+const fontStr = c => fontAt(c, c.size);
+const LCACHE = new Map();
+// a word typed as 108→90 counts from one number to the other: it holds the first for a moment, then runs
+// (c.count = {hold, dur} in seconds). CT is the moment being drawn.
+let CT = 0;
+const COUNT = /^(\d+)(?:→|->)(\d+)$/, countDur = c => ({hold: 0.4, dur: 0.6, ...(c.count || {})});
+const counts = c => /\d(?:→|->)\d/.test(c.text);
+function shownText(c) {
+  if (!counts(c)) return c.text;
+  let i = -1; const {hold, dur} = countDur(c);
+  return c.text.replace(/\S+/g, w => { i++; const m = COUNT.exec(w); if (!m) return w;
+    const p = clamp((CT - c.start - ((isWords(c) && c.wt || [])[i] || 0) - hold)/dur); return String(Math.round(+m[1] + (m[2] - m[1])*p)); });
+}
+function layout(c) {
+  const text = shownText(c), key = JSON.stringify([text,c.size,c.font,c.weight,c.spacing,c.lineH,c.inkGap,c.upper,c.align,c.curve,c.wave||0,c.ws||{},c.ls||{}]);
+  let L = LCACHE.get(key); if (L) return L;
+  let raw = text;
+  const lines = raw.split('\n'); // your own line breaks are kept, straight or curved
+  const fs = c.size, ws = c.ws || {}, ls = c.ls || {};
+  let wi = 0, li = 0, acc = false;
+  // measure letter by letter; every word may have its own size (k), colour, lift (dy) and tilt (rot),
+  // and every letter (li, counted across the caption) its own size, shift (dx), lift, tilt and colour on top
+  const parsed = lines.map(line => {
+    const gl = []; let x = 0, maxK = 0;
+    const toks = line.split(/\s+/).filter(Boolean);
+    toks.forEach((tok, ti) => {
+      const st = ws[wi] || {}, k = st.k || 1, fam = st.font || null;
+      const sp = (c.spacing + (st.sp || 0))*k; // the word's own spacing is added to the line's
+      mctx.font = fontAt(c, fs*k, fam, st.weight);
+      if (ti > 0) x += mctx.measureText(' ').width + c.spacing*k;
+      for (const {segment: ch} of segmenter.segment(st.up ?? c.upper ? tok.toUpperCase() : tok)) {
+        if (ch === '*') { acc = !acc; continue; }
+        const lt = ls[li] || {}, kk = k*(lt.k || 1); maxK = Math.max(maxK, kk);
+        mctx.font = fontAt(c, fs*kk, fam, st.weight);
+        mctx.textBaseline = 'middle'; const m = mctx.measureText(ch), w = m.width;
+        gl.push({ch, w, acc, cx: x + w/2, k: kk, wi, li, st, lt, fam, a: m.actualBoundingBoxAscent || 0, d: m.actualBoundingBoxDescent || 0}); x += w + sp; li++;
+      }
+      x -= sp; wi++;
+    });
+    return {gl, width: Math.max(0, x), maxK: maxK || 1};
+  });
+  const glyphs = [];
+  let w, h, arc = null;
+  const mk = (g, x, y, r) => ({ch: g.ch, w: g.w, acc: g.acc, k: g.k, wi: g.wi, li: g.li, lt: g.lt, fam: g.fam, wg: g.st.weight, u: g.cx, color: g.lt.color || g.st.color,
+    x, y: y + ((g.st.dy || 0) + (g.lt.dy || 0))*fs, r});
+  const lhs = parsed.map(p => fs*c.lineH*p.maxK);
+  if (c.curve === 0 || !parsed.some(p => p.gl.length)) {
+    const maxW = Math.max(1, ...parsed.map(p => p.width));
+    h = lhs.reduce((a, b) => a + b, 0); w = maxW;
+    let top = -h/2;
+    // Line gap (inkGap): space lines by the letters you can see, not the font's box, so a big serif word
+    // doesn't push its neighbours away; the gap between one line's lowest letter and the next line's highest is inkGap × size
+    let ycs = null;
+    if (c.inkGap != null && parsed.length > 1) {
+      let prev = null; ycs = [];
+      parsed.forEach(p => {
+        const offs = p.gl.map(g => (p.maxK - g.k)*fs*0.3);
+        const t0 = p.gl.length ? Math.min(...p.gl.map((g, j) => offs[j] - g.a)) : -fs*0.35, b0 = p.gl.length ? Math.max(...p.gl.map((g, j) => offs[j] + g.d)) : fs*0.35;
+        const yc = prev === null ? 0 : prev + c.inkGap*fs - t0; ycs.push(yc); prev = yc + b0;
+      });
+    }
+    const amp = (c.wave || 0)/100*fs*0.45, per = fs*2.2;
+    parsed.forEach((p, i) => {
+      const x0 = c.align === 'left' ? -maxW/2 : c.align === 'right' ? maxW/2 - p.width : -p.width/2;
+      const yc = ycs ? ycs[i] : top + lhs[i]/2; top += lhs[i];
+      for (const g of p.gl) {
+        const gx = x0 + g.cx, yb = yc + (p.maxK - g.k)*fs*0.3; // sit smaller words on the same baseline
+        glyphs.push(mk(g, gx, yb + amp*Math.sin(gx/per*PI), amp ? Math.atan(amp*PI/per*Math.cos(gx/per*PI)) : 0));
+      }
+    });
+    if (amp) h += amp*2;
+  } else {
+    // every line gets its own arc around one shared centre, stacked like the straight lines
+    const W = Math.max(1, ...parsed.map(p => p.width));
+    const A = (Math.abs(c.curve)/100)*2*PI*0.92, R = W/A, sg = Math.sign(c.curve);
+    let top = 0; const arcs = [];
+    parsed.forEach((p, i) => {
+      const off0 = i === 0 ? 0 : (top += (lhs[i-1] + lhs[i])/2);   // this line's distance below the first
+      // share the first line's centre, but never bend a line more than the caption's curve (long words would knot up)
+      const Wi = Math.max(1, p.width), Ri = Math.max(R - sg*off0, Wi/A, fs*0.6), cyi = off0 + sg*Ri;
+      for (const g of p.gl) {
+        const phi = (g.cx - Wi/2)/Ri, off = (p.maxK - g.k)*fs*0.3; // smaller words sit on the arc's baseline
+        const x = Ri*Math.sin(phi), y = cyi - sg*Ri*Math.cos(phi);
+        glyphs.push(mk(g, x - sg*off*Math.sin(phi), y + off*Math.cos(phi), sg*phi)); // nudge along the letter's own "down"
+      }
+      if (p.gl.length) arcs.push({R: Ri, A: Wi/Ri, cy: cyi});
+    });
+    arc = {cx: 0, cy: sg*R, R, A, sg, arcs};
+  }
+  // per-word tilt: rotate the word's letters around the word's centre
+  const byWord = {};
+  glyphs.forEach(g => (byWord[g.wi] = byWord[g.wi] || []).push(g));
+  for (const [i, gs] of Object.entries(byWord)) {
+    const rot = (ws[i] || {}).rot; if (!rot) continue;
+    const a = rot*PI/180, cx = gs.reduce((s, g) => s + g.x, 0)/gs.length, cy = gs.reduce((s, g) => s + g.y, 0)/gs.length;
+    for (const g of gs) { const dx = g.x - cx, dy = g.y - cy; g.x = cx + dx*Math.cos(a) - dy*Math.sin(a); g.y = cy + dx*Math.sin(a) + dy*Math.cos(a); g.r += a; }
+  }
+  // per-letter shift (along the letter's own line) and tilt
+  for (const g of glyphs) {
+    const lt = g.lt; delete g.lt; g.r0 = g.r;
+    if (lt.dx) { g.x += lt.dx*fs*Math.cos(g.r); g.y += lt.dx*fs*Math.sin(g.r); }
+    if (lt.rot) g.r += lt.rot*PI/180;
+  }
+  // centre everything and measure the box
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  for (const g of glyphs) { const rad = fs*g.k*0.55; minX=Math.min(minX,g.x-rad); maxX=Math.max(maxX,g.x+rad); minY=Math.min(minY,g.y-rad); maxY=Math.max(maxY,g.y+rad); }
+  if (!glyphs.length) { minX = minY = -fs/2; maxX = maxY = fs/2; }
+  const cxo = -(minX+maxX)/2, cyo = -(minY+maxY)/2;
+  for (const g of glyphs) { g.x += cxo; g.y += cyo; }
+  if (arc) { arc.cx += cxo; arc.cy += cyo; }
+  w = maxX - minX; h = maxY - minY;
+  // where each word sits in the line, before it is dragged somewhere else (mx, my, in caption sizes)
+  const home = []; let moved = false;
+  for (const g of glyphs) { const b = home[g.wi] ||= {x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity}; b.x0 = Math.min(b.x0, g.x - g.w/2); b.x1 = Math.max(b.x1, g.x + g.w/2); b.y0 = Math.min(b.y0, g.y); b.y1 = Math.max(b.y1, g.y); }
+  home.forEach(b => { b.cx = (b.x0 + b.x1)/2; b.cy = (b.y0 + b.y1)/2; });
+  for (const g of glyphs) { const o = ws[g.wi]; if (o && (o.mx || o.my)) { moved = true; g.x += (o.mx || 0)*fs; g.y += (o.my || 0)*fs; } }
+  // a word's own curve and wave, bent around the word's centre so nothing else moves
+  let bent = false;
+  for (const [i, gs] of Object.entries(byWord)) {
+    const o = ws[i] || {}; if (!o.cv && !o.wv) continue; bent = true;
+    const u0 = Math.min(...gs.map(g => g.u - g.w/2)), u1 = Math.max(...gs.map(g => g.u + g.w/2)), um = (u0 + u1)/2, wf = fs*(o.k || 1);
+    const r0 = (gs[0].r0 + gs[gs.length-1].r0)/2, sg = Math.sign(o.cv || 0), R = o.cv ? Math.max((u1 - u0)/(Math.abs(o.cv)/100*2*PI*0.92), wf*0.6) : 0;
+    const amp = (o.wv || 0)/100*wf*0.45, per = wf*1.1;
+    for (const g of gs) {
+      const d = g.u - um; let x = 0, y = 0, a = 0;
+      if (R) { const f = d/R; x = R*Math.sin(f) - d; y = sg*(R - R*Math.cos(f)); a = sg*f; }
+      if (amp) { y += amp*Math.sin(d/per*PI); a += Math.atan(amp*PI/per*Math.cos(d/per*PI)); }
+      g.x += x*Math.cos(r0) - y*Math.sin(r0); g.y += x*Math.sin(r0) + y*Math.cos(r0); g.r += a;
+    }
+  }
+  const boxes = []; // each word's box
+  for (const g of glyphs) {
+    const b = boxes[g.wi] ||= {x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity}, hw = (g.w || fs*g.k*0.5)/2, hh = fs*g.k*0.5;
+    b.x0 = Math.min(b.x0, g.x - hw); b.x1 = Math.max(b.x1, g.x + hw); b.y0 = Math.min(b.y0, g.y - hh); b.y1 = Math.max(b.y1, g.y + hh);
+  }
+  boxes.forEach(b => { b.cx = (b.x0 + b.x1)/2; b.cy = (b.y0 + b.y1)/2; b.w = b.x1 - b.x0; b.h = b.y1 - b.y0; });
+  // the box around everything as placed
+  let bx = 0, by = 0, bw = w, bh = h;
+  if (moved || bent) { const x0 = Math.min(...boxes.map(b => b.x0)), x1 = Math.max(...boxes.map(b => b.x1)), y0 = Math.min(...boxes.map(b => b.y0)), y1 = Math.max(...boxes.map(b => b.y1)); bx = (x0+x1)/2; by = (y0+y1)/2; bw = x1-x0; bh = y1-y0; }
+  L = {glyphs, w, h, arc, boxes, home, moved, bent, bx, by, bw, bh, nWords: wi, nLetters: li};
+  if (LCACHE.size > 500) LCACHE.clear();
+  LCACHE.set(key, L); return L;
+}
+// words: when does word i appear (seconds after the caption starts)?
+const POP = 0.16;
+function wordTimes(c) {
+  const n = layout(c).nWords, len = c.end - c.start;
+  if (c.wt && c.wt.length === n) return c.wt;
+  const step = Math.min(0.4, len*0.8/Math.max(1, n));
+  return Array.from({length: n}, (_, i) => +(i*step).toFixed(3));
+}
+function wordsShown(c, t) { if (!isWords(c)) return Infinity; const tau = t - c.start; return wordTimes(c).filter(x => x <= tau).length; }
+function wordTokens(c) { return c.text.split(/\s+/).filter(Boolean).map((w, i) => (((c.ws || {})[i] || {}).up ?? c.upper ? w.toUpperCase() : w).replace(/\*/g, '')); }
+
+// ---------- animation
+const easeOut = p => 1 - Math.pow(1-p, 3);
+const backOut = p => { const c1 = 1.9, c3 = c1+1; return 1 + c3*Math.pow(p-1,3) + c1*Math.pow(p-1,2); };
+const bounceOut = p => { const n=7.5625,d=2.75; if(p<1/d) return n*p*p; if(p<2/d) return n*(p-=1.5/d)*p+.75; if(p<2.5/d) return n*(p-=2.25/d)*p+.9375; return n*(p-=2.625/d)*p+.984375; };
+function durs(c) {
+  const len = c.end - c.start, n = layout(c).glyphs.length;
+  const dIn = c.animIn === 'none' || isWords(c) ? 0 : c.animIn === 'type' ? Math.min(n*0.045, len*0.6) : Math.min(c.animDur, len/2);
+  const dOut = c.animOut === 'none' ? 0 : Math.min(c.animDur, len/2);
+  return [dIn, dOut];
+}
+function applyAnim(type, p, st, c, isIn) {
+  if (p >= 1) return;
+  switch (type) {
+    case 'fade': st.a *= p; break;
+    case 'pop': st.s *= Math.max(0.01, backOut(p)); st.a *= Math.min(1, p*4); break;
+    case 'slide': st.dy += (1-easeOut(p))*c.size*1.5; st.a *= Math.min(1, p*2); break;
+    case 'drop': st.dy -= (1-(isIn ? bounceOut(p) : easeOut(p)))*c.size*3; st.a *= Math.min(1, p*4); break;
+    case 'spin': st.dr += (1-easeOut(p))*(isIn ? -200 : 200); st.s *= Math.max(0.01, easeOut(p)); break;
+    case 'zoom': st.s *= 1 + (1-easeOut(p))*1.6; st.a *= p; break;
+    case 'type': st.rev = Math.min(st.rev, p); break;
+  }
+}
+function animState(c, t) {
+  if (t < c.start || t >= c.end) return null;
+  const st = {a:1, s:1, dx:0, dy:0, dr:0, rev:1};
+  const [dIn, dOut] = durs(c);
+  if (dIn > 0) applyAnim(c.animIn, (t - c.start)/dIn, st, c, true);
+  if (dOut > 0) applyAnim(c.animOut, (c.end - t)/dOut, st, c, false);
+  const tau = t - c.start;
+  switch (c.idle) {
+    case 'wobble': st.dr += Math.sin(tau*2*PI*1.2)*4; break;
+    case 'float': st.dy += Math.sin(tau*2*PI*0.8)*c.size*0.12; break;
+    case 'pulse': st.s *= 1 + Math.sin(tau*2*PI*1.5)*0.05; break;
+    case 'shake': st.dx += Math.sin(tau*37)*c.size*0.03; st.dr += Math.sin(tau*29)*2; break;
+  }
+  return st;
+}
+function isAnimating(c, t) {
+  if (counts(c)) return true;
+  if (c.idle !== 'none') return true;
+  if (c.animIn === 'words' || c.animIn === 'words-solo') { const tau = t - c.start; if (wordTimes(c).some(x => tau >= x && tau < x + POP)) return true; }
+  const [dIn, dOut] = durs(c);
+  return (dIn > 0 && t < c.start + dIn) || (dOut > 0 && t >= c.end - dOut);
+}
+
+// ---------- drawing
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+// how word i is drawn: its own settings first, then the caption's
+function wordLook(c, i) {
+  const o = (c.ws || {})[i] || {};
+  return {op: o.op ?? 1, stroke: o.stroke || c.stroke, strokeW: o.sw != null ? o.sw*c.size : c.strokeW, shadow: o.shadow || c.shadow, shadowColor: o.shadowColor || c.shadowColor,
+    bg: o.bg ?? c.bg, bgColor: o.bgColor || c.bgColor, bgOpacity: o.bgOpacity ?? c.bgOpacity, ownBg: o.bg ?? (o.bgColor || o.bgOpacity != null ? true : undefined)};
+}
+let GHOST = null; // while placing words, the ones not spoken yet show too (editor only, never in an export)
+function drawCaption(ctx, c, t) {
+  CT = t;
+  const st = animState(c, t); if (!st) return;
+  const L = layout(c), fs = c.size;
+  ctx.save();
+  ctx.translate(c.x + st.dx, c.y + st.dy);
+  ctx.rotate((c.rot + st.dr)*PI/180);
+  ctx.scale(st.s, st.s);
+  ctx.globalAlpha = clamp(c.opacity*st.a);
+  // one word at a time: only the word being spoken, centred where the caption sits
+  const solo = c.animIn === 'words-solo' ? wordTimes(c).filter(x => x <= t - c.start).length - 1 : null;
+  if (solo !== null) { const b = L.boxes[solo]; if (!b) { ctx.restore(); return; } ctx.translate(-L.home[solo].cx, -L.home[solo].cy); }
+  const looks = L.boxes.map((_, i) => wordLook(c, i));
+  const pill = (b, i, px, py) => { const k = looks[i]; if (!k.bg || !(k.bgOpacity > 0)) return; ctx.fillStyle = hexA(k.bgColor, k.bgOpacity*k.op); rrect(ctx, b.x0 - px, b.y0 - py, b.w + px*2, b.h + py*2, fs*0.3); ctx.fill(); };
+  const spoken = i => !isWords(c) || t - c.start >= wordTimes(c)[i];
+  if (solo !== null) pill(L.boxes[solo], solo, fs*0.38, fs*0.2);
+  else if (L.moved || looks.some(k => k.ownBg === false)) L.boxes.forEach((b, i) => { if (spoken(i)) pill(b, i, fs*0.3, fs*0.12); }); // words placed on their own each carry their own background
+  else {
+    if (c.bg && c.bgOpacity > 0) {
+      ctx.fillStyle = hexA(c.bgColor, c.bgOpacity);
+      if (L.arc) {
+        const {cx, cy, sg, arcs} = L.arc, mid = sg > 0 ? -PI/2 : PI/2;
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = fs*1.45; ctx.lineCap = 'round';
+        for (const a of arcs) { const e = fs*0.35/a.R; ctx.beginPath(); ctx.arc(cx, cy - sg*L.arc.R + a.cy, a.R, mid - a.A/2 - e, mid + a.A/2 + e); ctx.stroke(); }
+      } else {
+        const px = fs*0.38, py = fs*0.2;
+        rrect(ctx, L.bx - L.bw/2 - px, L.by - L.bh/2 - py, L.bw + px*2, L.bh + py*2, fs*0.3); ctx.fill();
+      }
+    }
+    L.boxes.forEach((b, i) => { if (looks[i].ownBg && spoken(i)) pill(b, i, fs*0.3, fs*0.12); });
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const n = L.glyphs.length, vis = st.rev < 1 ? Math.ceil(st.rev*n) : n;
+  const byWords = isWords(c), wt = byWords ? wordTimes(c) : null, tau = t - c.start;
+  let curK = -1;
+  const each = (fn) => {
+    for (let i = 0; i < vis; i++) {
+      const g = L.glyphs[i]; let s = 1;
+      let dim = false;
+      if (byWords) { const p = (tau - wt[g.wi])/POP; dim = p < 0 && solo === null && GHOST === c.id; if ((p < 0 && !dim) || (solo !== null && g.wi !== solo)) continue; if (!dim && p < 1 && c.animIn !== 'words-cut') s = Math.max(0.01, backOut(p)); }
+      const fk = g.k + '|' + (g.fam || '') + '|' + (g.wg || ''); if (fk !== curK) { ctx.font = fontAt(c, fs*g.k, g.fam, g.wg); curK = fk; }
+      const b = L.boxes[g.wi]; // the word pops as one piece, around its own centre
+      ctx.save(); ctx.translate(s === 1 ? g.x : b.cx + (g.x - b.cx)*s, s === 1 ? g.y : b.cy + (g.y - b.cy)*s); if (g.r) ctx.rotate(g.r); if (s !== 1) ctx.scale(s, s); const k = looks[g.wi]; if (k.op !== 1) ctx.globalAlpha *= k.op; fn(g, k); ctx.restore();
+    }
+  };
+  const some = f => looks.some(f), soft = some(k => k.shadow === 'soft');
+  if (soft) { // all soft shadows go down first, on their own, so no letter's shadow dulls the letter next to it
+    const far = ctx.canvas.width*2 + 4000;
+    ctx.save();
+    each((g, k) => {
+      if (k.shadow !== 'soft') return;
+      const m = ctx.getTransform(), z = Math.hypot(m.a, m.b); // shadows ignore the canvas scale, so scale them here: the preview then matches the export
+      ctx.shadowColor = hexA(k.shadowColor, 0.55); ctx.shadowBlur = fs*0.14*z; ctx.shadowOffsetX = far; ctx.shadowOffsetY = fs*0.04*z;
+      ctx.setTransform(m.a, m.b, m.c, m.d, m.e - far, m.f); ctx.fillStyle = ctx.strokeStyle = '#000';
+      if (k.strokeW > 0) { ctx.lineWidth = k.strokeW*2*g.k; ctx.strokeText(g.ch, 0, 0); } else ctx.fillText(g.ch, 0, 0);
+    });
+    ctx.restore(); curK = -1;
+  }
+  if (some(k => k.shadow === 'hard')) {
+    const o = fs*0.07;
+    ctx.save(); ctx.translate(o, o);
+    each((g, k) => { if (k.shadow !== 'hard') return; ctx.fillStyle = ctx.strokeStyle = k.shadowColor; if (k.strokeW > 0) { ctx.lineWidth = k.strokeW*2*g.k; ctx.strokeText(g.ch, 0, 0); } ctx.fillText(g.ch, 0, 0); });
+    ctx.restore(); curK = -1;
+  }
+  if (some(k => k.strokeW > 0)) {
+    ctx.save();
+    each((g, k) => { if (!(k.strokeW > 0)) return; ctx.strokeStyle = k.stroke; ctx.lineWidth = k.strokeW*2*g.k; ctx.strokeText(g.ch, 0, 0); }); ctx.restore(); curK = -1;
+  }
+  ctx.save();
+  each((g, k) => { ctx.fillStyle = g.color || (g.acc ? c.accent : c.color); ctx.fillText(g.ch, 0, 0); });
+  ctx.restore();
+  ctx.restore();
+}
+// a caption can pass behind something in the shot: c.behind holds that object's outline (pts, in video pixels)
+// and how it moves on every frame (tr: shift and stretch around the point c, from frame `from`)
+// or a folder of cutouts, one picture per frame (dir, from, n)
+function behindAt(c, t) {
+  const b = c.behind; if (!b || !b.on) return null; const i = Math.floor(t*b.fps + 0.02) - b.from;
+  return b.dir ? (i >= 0 && i < b.n ? {img: cutFrame(b, i)} : null) : b.tr[i] || null;
+}
+const CUTS = new Map(); // decoded cutouts, newest last
+function cutLoad(b, i, big) {
+  const k = b.dir + i + (big ? 'L' : ''); let e = CUTS.get(k);
+  if (!e) {
+    e = {img: null}; e.p = fetch(`/${b.dir}/${b.from + i}.png`).then(r => { if (!r.ok) throw new Error('A cutout picture is missing. Make it again under Depth.'); return r.blob(); })
+      .then(x => createImageBitmap(x, big ? {} : {resizeWidth: 540, resizeQuality: 'medium'})).then(m => e.img = m); e.p.catch(() => {});
+  } else CUTS.delete(k);
+  CUTS.set(k, e); for (const [x, v] of CUTS) { if (CUTS.size <= 90) break; CUTS.delete(x); v.p.then(m => setTimeout(() => m.close(), 1000)).catch(() => {}); }
+  return e;
+}
+function cutFrame(b, i) { // the editor shows the nearest cutout that is ready and fetches the next few
+  const big = CUTS.get(b.dir + i + 'L'); if (big && big.img) return big.img;
+  for (let j = Math.min(b.n - 1, i + 14); j >= i; j--) cutLoad(b, j);
+  for (const j of [i, i - 1, i + 1, i - 2, i + 2]) { const e = CUTS.get(b.dir + j); if (e && e.img) return e.img; } return null;
+}
+const cutReady = t => Promise.all(caps().filter(c => c.behind && c.behind.on && c.behind.dir && t >= c.start && t < c.end).map(c => { const b = c.behind, i = Math.floor(t*b.fps + 0.02) - b.from; return i >= 0 && i < b.n ? cutLoad(b, i, true).p : null; }));
+let maskCv = null;
+function drawBehind(ctx, c, t, m) {
+  const {width: w, height: h} = ctx.canvas, b = c.behind;
+  if (!maskCv || maskCv.width !== w || maskCv.height !== h) maskCv = Object.assign(document.createElement('canvas'), {width: w, height: h});
+  const x = maskCv.getContext('2d'), T = ctx.getTransform();
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, w, h); x.setTransform(T); drawCaption(x, c, t);
+  x.save(); x.globalCompositeOperation = 'destination-out';
+  if (b.dir) { if (m.img) x.drawImage(m.img, 0, 0, S.P.w, S.P.h); }
+  else { x.filter = `blur(${(1.2*T.a).toFixed(2)}px)`; x.beginPath();
+  for (const [px, py] of b.pts) { const u = (px - b.c[0])/500, v = (py - b.c[1])/500; x.lineTo(px + m[0] + m[1]*u + m[2]*v, py + m[3] + m[4]*u + m[5]*v); }
+  x.fill(); } x.restore();
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(maskCv, 0, 0); ctx.restore();
+}
+function drawAll(ctx, t) { for (const c of caps()) if (t >= c.start && t < c.end) { const m = behindAt(c, t); m ? drawBehind(ctx, c, t, m) : drawCaption(ctx, c, t); } }
+
+// ---------- stage
+let ds = 1; // display px per video px
+function fitStage() {
+  if (!S.P) return;
+  const st = $('#stage').getBoundingClientRect(), pad = 16;
+  ds = Math.min((st.width - pad*2)/S.P.w, (st.height - pad*2)/S.P.h);
+  const f = $('#frame'); f.style.width = S.P.w*ds + 'px'; f.style.height = S.P.h*ds + 'px';
+  const dpr = devicePixelRatio || 1;
+  overlay.width = Math.round(S.P.w*ds*dpr); overlay.height = Math.round(S.P.h*ds*dpr);
+}
+new ResizeObserver(fitStage).observe($('#stage'));
+
+function tick() {
+  if (S.P) {
+    const t = video.currentTime, dpr = devicePixelRatio || 1;
+    octx.setTransform(1,0,0,1,0,0); octx.clearRect(0, 0, overlay.width, overlay.height);
+    octx.setTransform(ds*dpr, 0, 0, ds*dpr, 0, 0);
+    const placing = S.moveWords && video.paused && selC();
+    const P = S.P;
+    if ($('#safeT').checked) {
+      octx.fillStyle = 'rgba(255,60,60,0.10)';
+      octx.fillRect(0, 0, P.w, P.h*0.11); octx.fillRect(0, P.h*0.79, P.w, P.h*0.21); octx.fillRect(P.w*0.86, P.h*0.45, P.w*0.14, P.h*0.34);
+    }
+    GHOST = placing ? placing.id : null; drawAll(octx, t); GHOST = null; // after the red tint, so it never colours the words
+    if (S.guides) {
+      octx.strokeStyle = '#ff3fa4'; octx.lineWidth = 1.5/ds; octx.beginPath();
+      if (S.guides.v) { octx.moveTo(P.w/2, 0); octx.lineTo(P.w/2, P.h); }
+      if (S.guides.h) { octx.moveTo(0, P.h/2); octx.lineTo(P.w, P.h/2); }
+      octx.stroke();
+    }
+    const sc = selC();
+    if (sc && S.moveWords && t >= sc.start && t < sc.end) {
+      const L = layout(sc), so = soloWord(sc, t), p = sc.size*0.12; octx.save(); octx.translate(sc.x, sc.y); octx.rotate(sc.rot*PI/180); if (so !== null && L.home[so]) octx.translate(-L.home[so].cx, -L.home[so].cy);
+      L.boxes.forEach((b, i) => { if (so !== null && i !== so) return; const on = i === S.wsel, later = isWords(sc) && t - sc.start < wordTimes(sc)[i]; octx.strokeStyle = on ? '#4da3ff' : later ? '#ffd400' : 'rgba(255,255,255,.65)'; octx.lineWidth = (on ? 2.5 : 1)/ds; octx.setLineDash(on ? [] : [4/ds, 4/ds]); octx.strokeRect(b.x0 - p, b.y0, b.w + p*2, b.h); });
+      octx.restore();
+    } else if (sc && S.wsel != null && t >= sc.start && t < sc.end) {
+      const gs = layout(sc).glyphs.filter(g => g.wi === S.wsel);
+      if (gs.length) { octx.save(); octx.translate(sc.x, sc.y); octx.rotate(sc.rot*PI/180);
+        let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for (const g of gs) { const r = sc.size*g.k*0.5; x0=Math.min(x0,g.x-r*0.7); x1=Math.max(x1,g.x+r*0.7); y0=Math.min(y0,g.y-r); y1=Math.max(y1,g.y+r); }
+        octx.strokeStyle = '#4da3ff'; octx.lineWidth = 2/ds; octx.setLineDash([6/ds, 4/ds]); octx.strokeRect(x0, y0, x1-x0, y1-y0); octx.restore(); }
+      const lg = S.lsel != null && layout(sc).glyphs.find(g => g.li === S.lsel);
+      if (lg) { const r = sc.size*lg.k*0.5; octx.save(); octx.translate(sc.x, sc.y); octx.rotate(sc.rot*PI/180); octx.translate(lg.x, lg.y); octx.rotate(lg.r || 0);
+        octx.strokeStyle = '#ffd36b'; octx.lineWidth = 2/ds; octx.strokeRect(-r*0.6, -r, r*1.2, r*2); octx.restore(); }
+    }
+    updateSelbox(t);
+    $('#time').textContent = fmt(t) + ' / ' + fmt(P.duration);
+    $('#playhead').style.left = t*S.pps + 'px';
+    if (!video.paused) { const sc = $('#tlScroll'), x = t*S.pps; if (x > sc.scrollLeft + sc.clientWidth - 40) sc.scrollLeft = x - 60; }
+  }
+  requestAnimationFrame(tick);
+}
+function updateSelbox(t) {
+  const c = selC(), box = $('#selbox');
+  if (!c || S.moveWords || t < c.start || t >= c.end) { box.style.display = 'none'; return; }
+  const L = layout(c), pad = c.size*0.2;
+  box.style.display = 'block';
+  const a = c.rot*PI/180;
+  box.style.width = (L.bw + pad*2)*ds + 'px'; box.style.height = (L.bh + pad*2)*ds + 'px';
+  box.style.left = (c.x + L.bx*Math.cos(a) - L.by*Math.sin(a))*ds + 'px'; box.style.top = (c.y + L.bx*Math.sin(a) + L.by*Math.cos(a))*ds + 'px';
+  box.style.transform = `translate(-50%,-50%) rotate(${c.rot}deg)`;
+}
+function toVid(e) { const r = $('#frame').getBoundingClientRect(); return [(e.clientX - r.left)/ds, (e.clientY - r.top)/ds]; }
+const soloWord = (c, t) => c.animIn === 'words-solo' ? wordTimes(c).filter(x => x <= t - c.start).length - 1 : null;
+// the word under the pointer (nearest one if boxes overlap), or null
+function hitWord(c, px, py) {
+  const L = layout(c), a = -c.rot*PI/180, dx = px - c.x, dy = py - c.y, so = soloWord(c, video.currentTime), h = so !== null ? L.home[so] : null;
+  const lx = dx*Math.cos(a) - dy*Math.sin(a) + (h ? h.cx : 0), ly = dx*Math.sin(a) + dy*Math.cos(a) + (h ? h.cy : 0), pad = Math.max(c.size*0.12, 6/ds);
+  let best = null, bd = Infinity;
+  L.boxes.forEach((b, i) => { if (so !== null && i !== so) return; if (lx < b.x0 - pad || lx > b.x1 + pad || ly < b.y0 - pad || ly > b.y1 + pad) return; const d = Math.hypot((lx - b.cx)/b.w, (ly - b.cy)/b.h); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+// place word i with its centre at (gx, gy) on the video, kept inside the frame
+function placeWord(c, i, gx, gy) {
+  const L = layout(c), b = L.boxes[i], st = (c.ws || {})[i] || {}, a = -c.rot*PI/180, h = soloWord(c, video.currentTime) !== null ? L.home[i] : {cx: 0, cy: 0};
+  const dx = clamp(gx, Math.min(b.w/2, S.P.w/2), Math.max(S.P.w - b.w/2, S.P.w/2)) - c.x, dy = clamp(gy, b.h/2, S.P.h - b.h/2) - c.y;
+  const lx = dx*Math.cos(a) - dy*Math.sin(a) + h.cx, ly = dx*Math.sin(a) + dy*Math.cos(a) + h.cy;
+  c.ws = c.ws || {}; c.ws[i] = {...st, mx: +((st.mx || 0) + (lx - b.cx)/c.size).toFixed(4), my: +((st.my || 0) + (ly - b.cy)/c.size).toFixed(4)};
+  LCACHE.clear();
+}
+function wordAt(c, i) { // centre of word i on the video
+  const L = layout(c), b = L.boxes[i], a = c.rot*PI/180, h = soloWord(c, video.currentTime) !== null ? L.home[i] : {cx: 0, cy: 0}, x = b.cx - h.cx, y = b.cy - h.cy;
+  return [c.x + x*Math.cos(a) - y*Math.sin(a), c.y + x*Math.sin(a) + y*Math.cos(a)];
+}
+function setMoveMode(words) {
+  S.moveWords = words; try { localStorage.setItem('cs:moveWords', words ? 1 : ''); } catch (e) {}
+  $('#mvLine').classList.toggle('on', !words); $('#mvWords').classList.toggle('on', words); $('#mvBack').style.display = words ? '' : 'none';
+  if (S.P) selC() ? renderWordChips() : document.body.classList.remove('oneWord');
+}
+function hit(c, px, py) {
+  const L = layout(c), a = -c.rot*PI/180, dx = px - c.x, dy = py - c.y;
+  const lx = dx*Math.cos(a) - dy*Math.sin(a), ly = dx*Math.sin(a) + dy*Math.cos(a), pad = c.size*0.25;
+  if (L.moved || L.bent) return hitWord(c, px, py) !== null;
+  return Math.abs(lx) <= L.w/2 + pad && Math.abs(ly) <= L.h/2 + pad;
+}
+function drag(e, onMove, onEnd) {
+  e.preventDefault();
+  const mv = ev => onMove(ev), up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); onEnd && onEnd(ev); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+}
+overlay.addEventListener('pointerdown', e => {
+  const [px, py] = toVid(e), t = video.currentTime;
+  if (S.moveWords && !e.altKey) { // drag one word on its own
+    video.pause(); const live = caps().filter(c => t >= c.start && t < c.end), cur = selC(); if (cur && live.includes(cur)) { live.splice(live.indexOf(cur), 1); live.push(cur); }
+    const c = live.reverse().find(c => hitWord(c, px, py) !== null); if (!c) return;
+    const i = hitWord(c, px, py); if (S.sel !== c.id) select(c.id); if (S.wsel !== i) S.lsel = null; S.wsel = i; renderWordChips();
+    const [wx, wy] = wordAt(c, i), snap = 10/ds; let on = false;
+    drag(e, ev => {
+      const [qx, qy] = toVid(ev); if (!on && Math.hypot(qx - px, qy - py)*ds < 3) return; on = true;
+      let nx = wx + qx - px, ny = wy + qy - py; const g = {v: false, h: false};
+      if (Math.abs(nx - S.P.w/2) < snap) { nx = S.P.w/2; g.v = true; } if (Math.abs(ny - S.P.h/2) < snap) { ny = S.P.h/2; g.h = true; }
+      placeWord(c, i, nx, ny); S.guides = g;
+    }, () => { S.guides = null; if (on) { renderWordChips(); commit(); } });
+    return;
+  }
+  const hits = caps().filter(c => t >= c.start && t < c.end && hit(c, px, py));
+  const c = hits[hits.length-1];
+  if (!c) { select(null); return; }
+  select(c.id);
+  // caption-local coordinates (undo the caption's own rotation)
+  const local = (qx, qy) => { const a = -c.rot*PI/180, dx = qx - c.x, dy = qy - c.y; return [dx*Math.cos(a) - dy*Math.sin(a), dx*Math.sin(a) + dy*Math.cos(a)]; };
+  { // which word (and letter) was clicked?
+    const [lx, ly] = local(px, py);
+    let best = null, bd = 1e9; for (const g of layout(c).glyphs) { const d = Math.hypot(g.x - lx, g.y - ly); if (d < bd) { bd = d; best = g; } }
+    if (best && bd < c.size*best.k) {
+      if (best.wi !== S.wsel) S.lsel = null;
+      S.wsel = best.wi; if (e.altKey) S.lsel = best.li;
+      renderWordChips();
+      if (e.altKey) { // ⌥-drag moves just this letter
+        const li = best.li, lt = (c.ls || {})[li] || {}, dx0 = lt.dx || 0, dy0 = lt.dy || 0, r = best.r || 0;
+        e.preventDefault();
+        drag(e, ev => {
+          const [qx, qy] = local(...toVid(ev)), mx = (qx - lx)/c.size, my = (qy - ly)/c.size;
+          // dx runs along the letter's own line; lift is straight up/down in the caption
+          const along = mx*Math.cos(r) + my*Math.sin(r);
+          c.ls = c.ls || {}; const L2 = c.ls[li] = c.ls[li] || {};
+          L2.dx = +clamp(dx0 + along, -1.5, 1.5).toFixed(3); L2.dy = +clamp(dy0 + my - along*Math.sin(r), -1.5, 1.5).toFixed(3);
+          LCACHE.clear(); renderLetters();
+        }, () => commit());
+        return;
+      }
+    }
+  }
+  const ox = c.x - px, oy = c.y - py, snap = 10/ds;
+  drag(e, ev => {
+    const [qx, qy] = toVid(ev); let nx = qx + ox, ny = qy + oy;
+    const g = {v:false, h:false};
+    if (Math.abs(nx - S.P.w/2) < snap) { nx = S.P.w/2; g.v = true; }
+    if (Math.abs(ny - S.P.h/2) < snap) { ny = S.P.h/2; g.h = true; }
+    c.x = Math.round(nx); c.y = Math.round(ny); S.guides = g;
+  }, () => { S.guides = null; commit(); });
+});
+overlay.addEventListener('dblclick', () => { const t = $('#txt'); t.focus(); t.select(); });
+$('#selbox').addEventListener('pointerdown', e => {
+  const h = e.target.dataset.h, c = selC(); if (!h || !c) return;
+  e.stopPropagation();
+  const [sx, sy] = toVid(e);
+  if (h === 'scale') {
+    const d0 = Math.hypot(sx - c.x, sy - c.y) || 1, s0 = c.size, w0 = c.strokeW;
+    drag(e, ev => { const [x, y] = toVid(ev), k = Math.hypot(x - c.x, y - c.y)/d0; c.size = Math.round(clamp(s0*k, 8, 900)); c.strokeW = Math.round(w0*k); syncInspector(); }, commit);
+  } else if (h === 'rot') {
+    const a0 = Math.atan2(sy - c.y, sx - c.x), r0 = c.rot;
+    drag(e, ev => { const [x, y] = toVid(ev); let r = r0 + (Math.atan2(y - c.y, x - c.x) - a0)*180/PI;
+      r = ((r + 540) % 360) - 180; if (ev.shiftKey) r = Math.round(r/15)*15; else if (Math.abs(r) < 3) r = 0;
+      c.rot = Math.round(r); syncInspector(); }, commit);
+  } else if (h === 'curve') {
+    const a = c.rot*PI/180, c0 = c.curve;
+    drag(e, ev => { const [x, y] = toVid(ev), dx = x - sx, dy = y - sy;
+      const local = -dx*Math.sin(a) + dy*Math.cos(a);
+      let v = c0 - local*ds/2; if (Math.abs(v) < 4) v = 0;
+      c.curve = Math.round(clamp(v, -100, 100)); syncInspector(); }, commit);
+  }
+});
+
+// ---------- selection / list / timeline
+function select(id, seek) {
+  if (id !== S.sel) { S.wsel = null; S.lsel = null; }
+  S.sel = id; const c = selC();
+  if (c && seek && (video.currentTime < c.start || video.currentTime >= c.end)) video.currentTime = Math.min(c.end - 0.01, c.start + durs(c)[0] + 0.02);
+  renderList(); renderTimeline(); syncInspector();
+}
+function renderList() {
+  const el = $('#list'); el.innerHTML = '';
+  [...caps()].sort((a, b) => a.start - b.start).forEach(c => {
+    const d = document.createElement('div'); d.className = 'item' + (c.id === S.sel ? ' on' : '');
+    d.innerHTML = `<div class="t">${fmt(c.start)} → ${fmt(c.end)}</div><div class="x"></div>`;
+    d.querySelector('.x').textContent = c.text.replace(/\*/g, '') || '(empty)';
+    d.onclick = () => select(c.id, true);
+    el.appendChild(d);
+  });
+}
+function renderTimeline() {
+  if (!S.P) return;
+  const dur = S.P.duration, pps = S.pps, inner = $('#tlInner');
+  inner.style.width = Math.max(dur*pps + 60, $('#tlScroll').clientWidth) + 'px';
+  const ruler = $('#ruler'); ruler.innerHTML = '';
+  const step = pps > 150 ? 0.5 : pps > 50 ? 1 : pps > 25 ? 2 : 5;
+  for (let t = 0; t <= dur + 0.001; t += step) {
+    const i = document.createElement('i'); i.style.left = t*pps + 'px'; ruler.appendChild(i);
+    if (Math.abs(t % (step*2)) < 1e-6) { const s = document.createElement('span'); s.style.left = t*pps + 'px'; s.textContent = fmt(t).replace(/\.\d+$/, ''); ruler.appendChild(s); }
+  }
+  const lanesEl = $('#lanes'); lanesEl.innerHTML = '';
+  const lanes = [];
+  [...caps()].sort((a, b) => a.start - b.start).forEach(c => {
+    let li = lanes.findIndex(end => end <= c.start + 1e-6); if (li < 0) { li = lanes.length; lanes.push(0); } lanes[li] = c.end;
+    const b = document.createElement('div'); b.className = 'blk' + (c.id === S.sel ? ' on' : '');
+    b.style.left = c.start*pps + 'px'; b.style.width = Math.max(8, (c.end - c.start)*pps) + 'px'; b.style.top = 26 + li*34 + 'px';
+    b.textContent = c.text.replace(/\*/g, '') || '(empty)';
+    b.onpointerdown = e => tlDrag(e, c, b);
+    lanesEl.appendChild(b);
+  });
+  inner.style.height = Math.max(26 + lanes.length*34 + 10, $('#tlScroll').clientHeight) + 'px';
+}
+function tlDrag(e, c, b) {
+  e.stopPropagation();
+  if (S.sel !== c.id) { S.sel = c.id; renderList(); syncInspector(); $$('.blk').forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+  const r = b.getBoundingClientRect(), off = e.clientX - r.left;
+  const mode = off < 7 ? 'l' : off > r.width - 7 ? 'r' : 'm';
+  const x0 = e.clientX, s0 = c.start, e0 = c.end, len = e0 - s0, dur = S.P.duration;
+  const snapT = t => Math.abs(t - video.currentTime)*S.pps < 8 ? video.currentTime : Math.round(t*100)/100;
+  let moved = false;
+  drag(e, ev => {
+    const dt = (ev.clientX - x0)/S.pps; if (Math.abs(ev.clientX - x0) > 2) moved = true;
+    if (mode === 'm') { let s = clamp(snapT(s0 + dt), 0, dur - len); c.start = s; c.end = s + len; }
+    else if (mode === 'l') c.start = clamp(snapT(s0 + dt), 0, c.end - 0.1);
+    else c.end = clamp(snapT(e0 + dt), c.start + 0.1, dur);
+    b.style.left = c.start*S.pps + 'px'; b.style.width = (c.end - c.start)*S.pps + 'px';
+    syncInspector();
+  }, () => { if (moved) { commit(); renderTimeline(); renderList(); } else select(c.id, true); });
+}
+$('#tlScroll').addEventListener('pointerdown', e => {
+  if (e.target.classList.contains('blk') || !S.P) return;
+  const r = $('#tlInner').getBoundingClientRect();
+  const seek = ev => { video.currentTime = clamp((ev.clientX - r.left)/S.pps, 0, S.P.duration); };
+  seek(e); drag(e, seek);
+});
+$('#zoom').oninput = e => { S.pps = +e.target.value; renderTimeline(); };
+
+// ---------- inspector
+function buildInspector() {
+  fillFontSelects();
+  $('#fontGal').addEventListener('toggle', () => { // built on first open so the fonts only load when wanted
+    const box = $('#fontGalBox'); if (box.childElementCount) return;
+    for (const [g, list] of Object.entries(FONT_GROUPS)) {
+      const h = document.createElement('p'); h.className = 'hint'; h.textContent = g; const d = document.createElement('div'); d.className = 'chips';
+      list.forEach(([f, w]) => { const b = document.createElement('button'); b.textContent = f; b.style.font = `${w[w.length-1]} 16px "${f}", "Patrick Hand"`; b.onclick = () => { const el = $('#fontSel'); el.value = f; el.dispatchEvent(new Event('input')); }; d.appendChild(b); });
+      box.append(h, d);
+    }
+  });
+  $$('#wordLooks [data-a]').forEach(b => b.onclick = () => { const c = selC(); if (!c) return; c.animIn = b.dataset.a; syncInspector(); commit(); playCaption(c); });
+  $$('.anims').forEach(s => ANIMS.filter(([v]) => s.dataset.k === 'animIn' || !v.startsWith('words')).forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; s.appendChild(o); }));
+  const P = PRESETS; Object.keys(P).forEach(name => { const b = document.createElement('button'); b.textContent = name; if (!name.endsWith(' arc')) b.className = 'noKit'; b.onclick = () => { const c = selC(); if (c) { if (c.animIn === 'type' && styling() === null) c.animIn = 'words'; applyStyle(c, P[name](c)); loadFonts(); syncInspector(); commit(); } }; $('#presets').appendChild(b); });
+  $$('#insp [data-k]').forEach(el => {
+    const ev = el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'color' ? 'input' : 'input';
+    el.addEventListener(ev, () => {
+      const c = selC(); if (!c) return; const k = el.dataset.k;
+      let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (el.dataset.t === 'n' || el.type === 'number' || el.type === 'range') v = parseFloat(v); if (Number.isNaN(v)) return;
+      if (k === 'start') v = clamp(v, 0, c.end - 0.05); if (k === 'end') v = clamp(v, c.start + 0.05, S.P.duration);
+      if (styling() !== null && WK[k]) { // just the picked word
+        putWord(c, styling(), WK[k][0], WK[k][2](c, v)); renderWordChips(el); commitSoon();
+        if (k === 'font' || k === 'weight') loadFonts();
+        return;
+      }
+      const L0 = layout(c);
+      c[k] = v;
+      if (k === 'font') { const f = FONTS.find(x => x[0] === v); if (f && !f[1].includes(c.weight)) c.weight = f[1][f[1].length-1]; loadFonts(); }
+      if (L0.moved && ['font','weight','spacing','upper'].includes(k)) holdWords(c, L0); // words placed by hand keep their spots
+      syncInspector(el);
+      if (k === 'text' || k === 'start' || k === 'end') { renderList(); renderTimeline(); }
+      commitSoon();
+    });
+  });
+}
+// play just this caption, to see how its words come in
+function playCaption(c) {
+  clearInterval(S.pvT); video.currentTime = c.start; video.play().catch(() => {});
+  S.pvT = setInterval(() => { if (video.paused && !video.seeking) return clearInterval(S.pvT); if (video.currentTime >= c.end - 0.08) { clearInterval(S.pvT); video.pause(); video.currentTime = Math.max(c.start, c.end - durs(c)[1] - 0.04); } }, 30);
+}
+// The style controls follow Move. "Whole line": they change the caption. "Each word": only the picked word.
+// How a control (data-k) is kept on a word (c.ws[i]), and what it shows
+const WK = {
+  font: ['font', (c, o) => o.font || c.font, (c, v) => v === c.font ? null : v],
+  weight: ['weight', (c, o) => o.weight || c.weight, (c, v) => v === c.weight ? null : v],
+  size: ['k', (c, o) => Math.round(c.size*(o.k || 1)), (c, v) => v === c.size ? null : +(v/c.size).toFixed(5)],
+  spacing: ['sp', (c, o) => c.spacing + (o.sp || 0), (c, v) => v - c.spacing || null],
+  curve: ['cv', (c, o) => o.cv || 0, (c, v) => v || null],
+  wave: ['wv', (c, o) => o.wv || 0, (c, v) => v || null],
+  rot: ['rot', (c, o) => o.rot || 0, (c, v) => v || null],
+  opacity: ['op', (c, o) => o.op ?? 1, (c, v) => v === 1 ? null : v],
+  upper: ['up', (c, o) => o.up ?? c.upper, (c, v) => v === !!c.upper ? null : v],
+  color: ['color', (c, o) => o.color || c.color, (c, v) => v],
+  stroke: ['stroke', (c, o) => o.stroke || c.stroke, (c, v) => v],
+  strokeW: ['sw', (c, o) => Math.round(o.sw != null ? o.sw*c.size : c.strokeW), (c, v) => v === c.strokeW ? null : +(v/c.size).toFixed(5)],
+  shadow: ['shadow', (c, o) => o.shadow || c.shadow, (c, v) => v === c.shadow ? null : v],
+  shadowColor: ['shadowColor', (c, o) => o.shadowColor || c.shadowColor, (c, v) => v],
+  bg: ['bg', (c, o) => o.bg ?? c.bg, (c, v) => v === !!c.bg ? null : v],
+  bgColor: ['bgColor', (c, o) => o.bgColor || c.bgColor, (c, v) => v],
+  bgOpacity: ['bgOpacity', (c, o) => o.bgOpacity ?? c.bgOpacity, (c, v) => v === c.bgOpacity ? null : v],
+};
+const styling = () => S.moveWords && S.wsel != null ? S.wsel : null; // the word the controls change, or null for the whole line
+// apply a set of caption styles (a look, a preset) to whatever is being styled
+function applyStyle(c, o) {
+  const i = styling(); if (i === null) { Object.assign(c, o); return; }
+  for (const k of Object.keys(o)) if (WK[k]) putWord(c, i, WK[k][0], WK[k][2](c, o[k]));
+}
+// change one setting of word i; words placed by hand all stay exactly where they are
+function putWord(c, i, k, v) {
+  const L = layout(c), fs = c.size; c.ws = c.ws || {};
+  const st = c.ws[i] = c.ws[i] || {}; if (v === null) delete st[k]; else st[k] = v;
+  if (!Object.keys(st).length) delete c.ws[i];
+  LCACHE.clear(); if (L.moved && ['font','weight','k','sp','up','rot'].includes(k)) holdWords(c, L);
+}
+function holdWords(c, L, skip) {
+  const N = layout(c), fs = c.size;
+  N.boxes.forEach((b, j) => { const a = L.boxes[j]; if (j === skip || !a) return; const dx = (a.cx - b.cx)/fs, dy = (a.cy - b.cy)/fs; if (Math.abs(dx) + Math.abs(dy) < 1e-4) return;
+    const o = c.ws[j] = c.ws[j] || {}; o.mx = +((o.mx || 0) + dx).toFixed(5); o.my = +((o.my || 0) + dy).toFixed(5); });
+  LCACHE.clear();
+}
+// show the settings of what is being styled
+function syncStyle(skip) {
+  const c = selC(); if (!c) return;
+  if (S.moveWords && S.wsel == null) { const n = wordTokens(c).length; if (n) S.wsel = clamp(isWords(c) ? wordsShown(c, video.currentTime) - 1 : 0, 0, n - 1); }
+  const i = styling(), o = i === null ? null : (c.ws || {})[i] || {}, val = k => o && WK[k] ? WK[k][1](c, o) : c[k];
+  document.body.classList.toggle('oneWord', i !== null);
+  $('#stLine').classList.toggle('on', !S.moveWords); $('#stWords').classList.toggle('on', S.moveWords);
+  $('#stWhat').textContent = i === null ? 'Changes the whole line' : `Changes only “${wordTokens(c)[i]}”`;
+  ensureFontOpt($('#fontSel'), val('font'));
+  $$('#insp [data-k]').forEach(el => {
+    if (el === skip || el === document.activeElement && el.tagName === 'TEXTAREA') return;
+    const v = val(el.dataset.k);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'number') el.value = (+v).toFixed(2);
+    else el.value = v;
+  });
+  $$('#insp [data-v]').forEach(el => { const v = val(el.dataset.v); el.textContent = Number.isInteger(v) ? v : (+v).toFixed(2); });
+}
+function syncInspector(skip) {
+  const c = selC();
+  $('#insp').style.display = c ? 'block' : 'none'; $('#empty').style.display = c ? 'none' : 'block';
+  if (!c) return;
+  const sz = $('#insp [data-k=size]'); sz.max = Math.max(500, Math.round(S.P.h*0.3));
+  { const b = c.behind; $('#behindRow').style.display = b ? 'flex' : 'none'; $('#behindDel').style.display = b ? '' : 'none'; $('#behindPick').textContent = b ? 'Choose again…' : 'Put behind something…';
+    if (b) { $('#behindOn').checked = b.on; $('#behindName').textContent = /^(the|what) /.test(b.name) ? b.name : 'the ' + b.name; }
+    const n = b && (b.dir ? b.n : b.tr.length); $('#behindNote').textContent = b && (c.start*b.fps < b.from - 1.5 || (c.end*b.fps > b.from + n + 1.5 && !b.cut)) ? 'This caption’s timing changed, so part of it is not behind anything. Use “Choose again…”.' : ''; }
+  $$('#wordLooks [data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === c.animIn));
+  $('#inkGapR').value = c.inkGap ?? 0.15; $('#inkGapV').textContent = c.inkGap == null ? 'off' : c.inkGap.toFixed(2); $('#inkGapOff').disabled = c.inkGap == null;
+  renderWordChips(skip);
+}
+$('#inkGapR').oninput = e => { const c = selC(); if (!c) return; c.inkGap = +e.target.value; $('#inkGapV').textContent = c.inkGap.toFixed(2); $('#inkGapOff').disabled = false; drawAll(); };
+$('#inkGapR').onchange = () => commit();
+$('#inkGapOff').onclick = () => { const c = selC(); if (!c) return; delete c.inkGap; syncInspector(); drawAll(); commit(); };
+const PRESETS = {
+  'Journal': c => ({font:'Aparika', weight:400, color:'#ffffff', accent:'#ffd36b', stroke:'#2b1d12', strokeW: 0, shadow:'soft', shadowColor:'#000000', bg:false, upper:false, rot: c.rot || -4, animOut:'fade', idle:'none'}),
+  'Clean': c => ({color:'#ffffff', strokeW:0, shadow:'soft', shadowColor:'#000000', bg:false, curve:0, rot:0, upper:false, font:'Inter', weight:800, idle:'none'}),
+  'Bold outline': c => ({color:'#ffffff', accent:'#ffd400', stroke:'#000000', strokeW: Math.round(c.size*0.09), shadow:'hard', shadowColor:'#000000', bg:false, font:'Anton', weight:400, upper:true}),
+  'Pill': c => ({color:'#111111', accent:'#e6007e', strokeW:0, shadow:'none', bg:true, bgColor:'#ffffff', bgOpacity:1, curve:0, font:'Bricolage Grotesque', weight:800}),
+  'Sticker': c => ({color:'#ffd400', accent:'#ffffff', stroke:'#111111', strokeW: Math.round(c.size*0.1), shadow:'hard', shadowColor:'#111111', bg:false, rot:-6, font:'Archivo Black', weight:400, idle:'wobble'}),
+  'Rainbow arc': c => ({curve:45, rot:0, bg:false}),
+  'Smile arc': c => ({curve:-40, rot:0, bg:false}),
+  'Serif soft': c => ({color:'#fff7e6', strokeW:0, shadow:'soft', bg:false, font:'Instrument Serif', weight:400, upper:false, animOut:'fade'}),
+  'Typewriter': c => ({font:'American Typewriter', weight:700, animIn:'type', animOut:'fade', bg:true, bgColor:'#000000', bgOpacity:0.55, strokeW:0, shadow:'none', curve:0}),
+};
+const PALETTES = [
+  {color:'#ffffff', accent:'#ffd400', stroke:'#000000', bg:false},
+  {color:'#ffd400', accent:'#ffffff', stroke:'#111111', bg:false},
+  {color:'#111111', accent:'#e6007e', strokeW:0, bg:true, bgColor:'#ffffff', bgOpacity:1, shadow:'none'},
+  {color:'#ff5da2', accent:'#ffffff', stroke:'#2a0016', bg:false},
+  {color:'#7cf29a', accent:'#ffffff', stroke:'#062b12', bg:false},
+  {color:'#67d1ff', accent:'#ffd400', stroke:'#04202e', bg:false},
+  {color:'#ffffff', accent:'#111111', strokeW:0, bg:true, bgColor:'#e6007e', bgOpacity:1, shadow:'none'},
+];
+const ZONES = [[.30,.20],[.70,.22],[.50,.30],[.30,.42],[.68,.46],[.50,.55],[.34,.64],[.62,.68],[.50,.72]];
+function playful(c, prev) {
+  const P = S.P, base = Math.round(P.h*0.05);
+  let z; do { z = pick(ZONES); } while (prev && z === prev);
+  const kit = kitNow(), kc = kit ? kit.colors : [];
+  const pal = kc.length ? {color: pick(kc), accent: pick(kc), bg: false, strokeW: 0} : pick(PALETTES); // a kit keeps the mix to its own colours
+  Object.assign(c, {stroke:'#000000', strokeW: Math.round(base*0.08), shadow: pick(['hard','soft','hard']), shadowColor:'#000000', bg:false}, pal);
+  c.size = Math.round(base*rnd(0.85, 1.4)); if (!pal.bg && pal.strokeW === undefined) c.strokeW = Math.round(c.size*0.08);
+  c.rot = Math.round(rnd(-9, 9));
+  c.curve = Math.random() < 0.35 ? Math.round((Math.random() < 0.75 ? 1 : -1)*rnd(22, 50)) : 0;
+  if (!isWords(c)) c.animIn = pick(['pop','pop','drop','slide','spin','zoom']); c.animOut = pick(['fade','pop','none']);
+  c.idle = Math.random() < 0.3 ? pick(['wobble','float','pulse']) : 'none';
+  let L = layout(c);
+  const maxW = P.w*0.78 - c.size*0.6;
+  if (L.w > maxW) { const k = maxW/L.w; c.size = Math.round(c.size*k); c.strokeW = Math.round(c.strokeW*k); L = layout(c); }
+  const mx = L.w/2 + c.size*0.3, lo = mx, hi = P.w*0.86 - mx;
+  c.x = Math.round(lo < hi ? clamp(z[0]*P.w + rnd(-0.04, 0.04)*P.w, lo, hi) : P.w*0.43);
+  c.y = Math.round(clamp(z[1]*P.h, P.h*0.12 + L.h/2, P.h*0.78 - L.h/2));
+  return z;
+}
+
+// ---------- history / persistence
+function snap() { return JSON.stringify(caps()); }
+function commit() { const s = snap(); if (s !== S.hist[S.hist.length-1]) { S.hist.push(s); if (S.hist.length > 200) S.hist.shift(); S.fut = []; } save(); }
+let cTimer; function commitSoon() { clearTimeout(cTimer); cTimer = setTimeout(commit, 400); }
+function restore(s) { S.P.captions = JSON.parse(s); if (!selC()) S.sel = null; loadFonts(); renderList(); renderTimeline(); syncInspector(); save(); }
+function undo() { if (S.hist.length > 1) { S.fut.push(S.hist.pop()); restore(S.hist[S.hist.length-1]); } }
+function redo() { if (S.fut.length) { const s = S.fut.pop(); S.hist.push(s); restore(s); } }
+// every change goes to localStorage at once and to projects/<file>.captions.json on disk shortly after
+let diskT = null;
+const diskLabel = (txt, ok) => { const b = $('#diskSave'); b.style.display = ''; b.textContent = txt; b.style.color = ok ? 'var(--mute)' : '#ff8a6b'; };
+function save() {
+  if (!S.key) return;
+  S.P.savedAt = Date.now();
+  try { localStorage.setItem(S.key, JSON.stringify(S.P)); } catch (e) {}
+  clearTimeout(diskT); diskT = setTimeout(saveDisk, 600);
+}
+async function saveDisk() {
+  clearTimeout(diskT); diskT = null; if (!S.P) return;
+  try {
+    const j = await fetch('/api/project?name=' + encodeURIComponent(S.P.name), {method: 'POST', body: JSON.stringify(S.P)}).then(r => r.json());
+    if (j.error) throw new Error(j.error);
+    S.diskFile = j.file; diskLabel('✓ Saved · ' + j.file.replace(/^projects\//, ''), true);
+  } catch (e) { diskLabel('⚠ Not saved to disk (is Caption Studio running?)', false); }
+}
+window.addEventListener('beforeunload', () => { if (diskT && S.P) navigator.sendBeacon('/api/project?name=' + encodeURIComponent(S.P.name), JSON.stringify(S.P)); });
+$('#diskSave').onclick = () => { if (S.diskFile) fetch('/api/reveal', {method: 'POST', body: JSON.stringify({path: S.diskFile})}); };
+$('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
+
+// ---------- fonts
+function loadFonts() {
+  const want = new Set(['400 40px "Patrick Hand"', ...caps().flatMap(c => [c.font, ...Object.values(c.ws || {}).map(s => s.font).filter(Boolean)].flatMap(f => [c.weight, ...Object.values(c.ws || {}).map(s => s.weight).filter(Boolean)].map(w => `${w} 40px "${f}"`)))]);
+  return Promise.all([...want].map(f => document.fonts.load(f).catch(() => {}))).then(() => LCACHE.clear());
+}
+$('#fontUp').onclick = () => $('#fontIn').click();
+$('#fontIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  e.target.value = '';
+  let name;
+  try {
+    const j = await fetch('/api/font?name=' + encodeURIComponent(f.name), {method: 'POST', body: f}).then(r => r.json()); if (j.error) throw new Error(j.error);
+    name = j.name; await addUserFont(j.file);
+  } catch (err) { status('Could not add that font: ' + err.message); return; }
+  if ($('#kitModal').style.display === 'flex') { const k = KM(); if (!k.fonts.includes(name)) k.fonts.push(name); kitsChanged(); status(`“${name}” added to ${k.name}’s kit.`); return; }
+  const c = selC(); if (c) { applyStyle(c, {font: name}); LCACHE.clear(); syncInspector(); commit(); }
+  status(`Font “${name}” added. It stays in Caption Studio from now on.`);
+};
+
+// ---------- video
+async function openVideo(file) {
+  if (!file || !file.type.startsWith('video')) { status('That is not a video file.'); return; }
+  video.src = URL.createObjectURL(file);
+  await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = () => rej(new Error('This browser cannot play that file. Try Chrome or Safari.')); }).catch(e => { status(e.message); throw e; });
+  S.key = 'captionstudio:' + file.name + ':' + file.size;
+  let P = null; try { P = JSON.parse(localStorage.getItem(S.key)); } catch (e) {}
+  if (!(P && P.captions)) P = null;
+  // the project file on disk is the real save; the browser copy only wins if it is newer
+  let D = null; S.diskFile = null;
+  try { const j = await fetch('/api/project?name=' + encodeURIComponent(file.name)).then(r => r.json()); S.diskFile = j.file; D = j.project && j.project.captions ? j.project : null; } catch (e) {}
+  const useLocal = P && (!D || (P.savedAt || 0) >= (D.savedAt || 0));
+  S.P = (useLocal ? P : D) || {name: file.name, captions: []};
+  Object.assign(S.P, {name: file.name, w: video.videoWidth, h: video.videoHeight, duration: video.duration});
+  S.sel = null; S.hist = [snap()]; S.fut = [];
+  if (S.P.kit !== undefined) S.kit = S.P.kit; renderKits();
+  $('#drop').style.display = 'none'; $('#frame').style.display = 'block';
+  fitStage(); await loadFonts(); renderList(); renderTimeline(); syncInspector();
+  status(`${file.name} · ${S.P.w}×${S.P.h}` + (S.P.captions.length ? ` · restored ${S.P.captions.length} captions` : ''));
+  if (S.P.captions.length) { if (useLocal) saveDisk(); else diskLabel('✓ Saved · ' + S.diskFile.replace(/^projects\//, ''), true); }
+  S.info = null;
+  S.upload = fetch('/api/video?name=' + encodeURIComponent(file.name), {method: 'POST', body: file})
+    .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); S.info = j; return j; });
+  S.upload.catch(e => status('Export helper not reachable: start it with start.command (' + e.message + ')'));
+}
+$('#openBtn').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = e => openVideo(e.target.files[0]);
+const stage = $('#stage');
+stage.addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('hover'); });
+stage.addEventListener('dragleave', () => $('#drop').classList.remove('hover'));
+stage.addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('hover'); const f = e.dataTransfer.files[0]; if (f) openVideo(f); });
+$('#playBtn').onclick = () => { if (!S.P) return; video.paused ? video.play() : video.pause(); };
+video.addEventListener('play', () => $('#playBtn').textContent = 'Pause');
+video.addEventListener('pause', () => $('#playBtn').textContent = 'Play');
+
+// ---------- caption actions
+function addCaption(text = 'Your *caption*') {
+  if (!S.P) return;
+  const t = video.currentTime, c = newCaption(text, t, Math.min(S.P.duration, t + 1.5));
+  if (c.end - c.start < 0.2) { c.start = Math.max(0, S.P.duration - 1.5); c.end = S.P.duration; }
+  caps().push(c); loadFonts(); select(c.id, true); commit(); setTimeout(() => { $('#txt').focus(); $('#txt').select(); });
+}
+$('#addBtn').onclick = () => addCaption();
+$('#dupBtn').onclick = () => { const c = selC(); if (!c) return; const d = {...JSON.parse(JSON.stringify(c)), id: uid(), x: c.x + 30, y: c.y + 30}; caps().push(d); select(d.id); commit(); };
+$('#delBtn').onclick = () => { const c = selC(); if (!c) return; S.P.captions = caps().filter(x => x !== c); select(null); commit(); };
+$('#copyStyle').onclick = () => { const c = selC(); if (!c) return; S.clip = Object.fromEntries(STYLE_KEYS.map(k => [k, c[k]])); status('Style copied.'); };
+$('#pasteStyle').onclick = () => { const c = selC(); if (!c || !S.clip) return; Object.assign(c, S.clip); syncInspector(); commit(); };
+$('#allStyle').onclick = () => { const c = selC(); if (!c) return; const st = Object.fromEntries(STYLE_KEYS.map(k => [k, c[k]])); caps().forEach(x => Object.assign(x, st)); commit(); status('Style applied to every caption (positions kept).'); };
+$('#rerollBtn').onclick = () => { const c = selC(); if (!c) return; playful(c); loadFonts(); syncInspector(); commit(); };
+$('#mixBtn').onclick = () => { if (!caps().length) return status('Add some captions first.'); let prev; [...caps()].sort((a, b) => a.start - b.start).forEach(c => prev = playful(c, prev)); loadFonts(); syncInspector(); commit(); status('Playful mix applied: re-roll any one you don’t like, or Undo.'); };
+$('#inBtn').onclick = () => { const c = selC(); if (c) { c.start = Math.min(video.currentTime, c.end - 0.05); syncInspector(); renderList(); renderTimeline(); commit(); } };
+$('#outBtn').onclick = () => { const c = selC(); if (c) { c.end = Math.max(video.currentTime, c.start + 0.05); syncInspector(); renderList(); renderTimeline(); commit(); } };
+
+// script + srt + project
+$('#scriptBtn').onclick = () => { if (!S.P) return status('Open a video first.'); $('#modal').style.display = 'flex'; $('#scriptTxt').focus(); };
+$('#scriptCancel').onclick = () => $('#modal').style.display = 'none';
+$('#scriptOk').onclick = () => {
+  const txt = $('#scriptTxt').value.trim(), sec = Math.max(0.2, +$('#secEach').value || 1.2), we = Math.max(0, +$('#wordsEach').value | 0);
+  let chunks = txt.split('\n').map(s => s.trim()).filter(Boolean);
+  if (we > 0) { const words = txt.split(/\s+/).filter(Boolean); chunks = []; for (let i = 0; i < words.length; i += we) chunks.push(words.slice(i, i + we).join(' ')); }
+  let t = video.currentTime, last;
+  for (const ch of chunks) { if (t >= S.P.duration - 0.05) break; const c = newCaption(ch, t, Math.min(S.P.duration, t + sec)); caps().push(c); last = c; t += sec; }
+  $('#modal').style.display = 'none'; $('#scriptTxt').value = '';
+  loadFonts(); renderList(); renderTimeline(); commit(); if (last) status(`Added ${chunks.length} captions. Try “Playful mix ✦”.`);
+};
+function parseSubs(txt) {
+  const out = [], tm = s => { const m = s.trim().match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/); return m ? (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]) + (+('0.' + m[4])) : NaN; };
+  for (const b of txt.replace(/\r/g, '').split(/\n\s*\n/)) {
+    const lines = b.split('\n'), i = lines.findIndex(l => l.includes('-->')); if (i < 0) continue;
+    const [a, z] = lines[i].split('-->'), text = lines.slice(i + 1).join('\n').replace(/<[^>]+>/g, '').trim();
+    const s = tm(a), e = tm(z); if (text && s < e) out.push([text, s, e]);
+  }
+  return out;
+}
+$('#srtBtn').onclick = () => { if (!S.P) return status('Open a video first.'); $('#srtIn').click(); };
+$('#srtIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; const subs = parseSubs(await f.text()); e.target.value = '';
+  subs.forEach(([t, s, en]) => { if (s < S.P.duration) caps().push(newCaption(t, s, Math.min(en, S.P.duration))); });
+  loadFonts(); renderList(); renderTimeline(); commit(); status(`Imported ${subs.length} captions.`);
+};
+// edits already autosave to the project file; this saves right now and shows the file in Finder
+$('#saveBtn').onclick = async () => { if (!S.P) return; await saveDisk(); if (S.diskFile) { fetch('/api/reveal', {method: 'POST', body: JSON.stringify({path: S.diskFile})}); status('Saved to CaptionStudio/' + S.diskFile); } };
+$('#loadBtn').onclick = () => { if (!S.P) return status('Open the video first, then load its project.'); $('#projIn').click(); };
+$('#projIn').onchange = async e => { const f = e.target.files[0]; if (!f) return; const j = JSON.parse(await f.text()); e.target.value = ''; S.P.captions = j.captions || []; const k = S.P.w/(j.w || S.P.w); if (k !== 1) S.P.captions.forEach(c => { c.x *= k; c.y *= k; c.size *= k; c.strokeW *= k; }); S.sel = null; await loadFonts(); renderList(); renderTimeline(); syncInspector(); commit(); };
+
+// ---------- keyboard
+addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox';
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 'z') { if (typing) return; e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (typing) { if (e.key === 'Escape') document.activeElement.blur(); return; }
+  const c = selC();
+  if (e.key === ' ') { e.preventDefault(); $('#playBtn').click(); }
+  else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); addCaption(); }
+  else if (mod && e.key === 'd') { e.preventDefault(); $('#dupBtn').click(); }
+  else if ((e.key === 'Backspace' || e.key === 'Delete') && c) { e.preventDefault(); $('#delBtn').click(); }
+  else if (e.key === '[') $('#inBtn').click();
+  else if (e.key === ']') $('#outBtn').click();
+  else if (e.key.startsWith('Arrow') && c) {
+    e.preventDefault(); const d = e.shiftKey ? 10 : 1;
+    if (S.moveWords && S.wsel != null) { const [x, y] = wordAt(c, S.wsel); placeWord(c, S.wsel, x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0), y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0)); commitSoon(); return; }
+    if (e.key === 'ArrowLeft') c.x -= d; if (e.key === 'ArrowRight') c.x += d; if (e.key === 'ArrowUp') c.y -= d; if (e.key === 'ArrowDown') c.y += d; commitSoon();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { video.currentTime += (e.key === 'ArrowLeft' ? -1 : 1)/30; }
+  else if (e.key === 'Escape') select(null);
+});
+
+// ---------- export
+async function exportVideo(mode) {
+  if (!S.P) return status('Open a video first.');
+  if (!caps().length) return status('Add at least one caption first.');
+  const btns = [$('#expBurn'), $('#expOverlay')]; btns.forEach(b => b.disabled = true);
+  $('#revealBtn').style.display = 'none'; $('#exportBox').style.display = 'flex';
+  const bar = p => { $('#bar div').style.width = (p*100).toFixed(1) + '%'; $('#pct').textContent = Math.round(p*100) + '%'; };
+  try {
+    video.pause(); bar(0); status('Getting the video ready…');
+    const info = S.info || await S.upload;
+    await loadFonts(); await document.fonts.ready;
+    const fps = info.fps, N = Math.max(1, Math.round(info.duration*fps)), k = info.w/S.P.w;
+    const off = typeof OffscreenCanvas !== 'undefined';
+    const cv = off ? new OffscreenCanvas(info.w, info.h) : Object.assign(document.createElement('canvas'), {width: info.w, height: info.h});
+    const ctx = cv.getContext('2d', {willReadFrequently: true}); // CPU canvas: ~30x faster PNG encoding than GPU readback
+    const toPng = () => off ? cv.convertToBlob({type: 'image/png'}) : new Promise(r => cv.toBlob(r, 'image/png'));
+    const entries = [], todo = [], cache = new Map(); let cur = null;
+    for (let f = 0; f < N; f++) {
+      const t = f/fps + 0.0005, act = caps().filter(c => t >= c.start && t < c.end);
+      const anim = act.some(c => isAnimating(c, t) || behindAt(c, t)), key = anim ? 'f' + f : act.map(c => c.id + ':' + wordsShown(c, t)).join(',');
+      if (!anim && cur && cur.key === key) { cur.frames++; continue; }
+      let file = anim ? null : cache.get(key);
+      if (!file) { file = anim ? `a${f}.png` : key === '' ? 'blank.png' : `s${f}.png`; if (!anim) cache.set(key, file); todo.push({file, t}); }
+      cur = {key, file, frames: 1}; entries.push(cur);
+    }
+    const {job} = await (await fetch('/api/job', {method: 'POST'})).json();
+    status(`Drawing ${todo.length} caption frames…`);
+    const pending = new Set();
+    for (let i = 0; i < todo.length; i++) {
+      const {file, t} = todo[i];
+      ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k,0,0,k,0,0);
+      await cutReady(t); drawAll(ctx, t);
+      const blob = await toPng();
+      const p = fetch(`/api/frame?job=${job}&name=${file}`, {method: 'POST', body: blob}).then(r => { if (!r.ok) throw new Error('frame upload failed'); });
+      pending.add(p); p.finally(() => pending.delete(p));
+      if (pending.size >= 6) await Promise.race(pending);
+      bar(0.3*(i + 1)/todo.length);
+    }
+    await Promise.all(pending);
+    status(mode === 'burn' ? 'Rendering MP4 with ffmpeg…' : 'Rendering transparent overlay…');
+    const r = await (await fetch('/api/render', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({job, vid: info.vid, mode, entries: entries.map(e => [e.file, e.frames])})})).json();
+    if (r.error) throw new Error(r.error);
+    for (;;) {
+      await new Promise(r => setTimeout(r, 600));
+      const s = await (await fetch('/api/status?job=' + job)).json();
+      if (s.state === 'error') throw new Error(s.error);
+      bar(0.3 + 0.7*(s.progress || 0));
+      if (s.state === 'done') { bar(1); status('Saved: ' + s.output); S.out = s.output; $('#revealBtn').style.display = ''; break; }
+    }
+  } catch (e) { status('Export failed: ' + e.message); console.error(e); }
+  btns.forEach(b => b.disabled = false);
+}
+$('#expBurn').onclick = () => exportVideo('burn');
+$('#expOverlay').onclick = () => exportVideo('overlay');
+$('#revealBtn').onclick = () => fetch('/api/reveal', {method: 'POST', body: JSON.stringify({path: S.out})});
+
+// ---------- per-word styling
+function renderWordChips(skip) {
+  const c = selC(), box = $('#wordChips'); if (!c) return;
+  const toks = wordTokens(c), wt = wordTimes(c);
+  if (S.wsel != null && S.wsel >= toks.length) S.wsel = null;
+  syncStyle(skip);
+  box.innerHTML = '';
+  toks.forEach((w, i) => { const b = document.createElement('button'); b.textContent = w || '·';
+    const st = (c.ws || {})[i]; if (st && Object.keys(st).length) b.style.borderColor = 'var(--acc)';
+    if (i === S.wsel) { b.style.background = 'var(--sel)'; b.style.color = '#fff'; }
+    b.onclick = () => { S.wsel = S.wsel === i && !S.moveWords ? null : i; S.lsel = null; if (S.wsel != null) video.currentTime = Math.min(c.end - 0.01, c.start + wt[i] + POP + 0.05); renderWordChips(); };
+    box.appendChild(b); });
+  const ctl = $('#wordCtl'); ctl.style.display = S.wsel == null ? 'none' : 'block';
+  if (S.wsel == null) { S.lsel = null; return; }
+  const st = (c.ws || {})[S.wsel] || {}, def = {k: 1, dy: 0, rot: 0};
+  ensureFontOpt($('#wFont'), st.font);
+  $$('#wordCtl [data-w]').forEach(el => { const k = el.dataset.w; el.value = k === 'color' ? (st.color || c.color) : k === 'font' ? (st.font || '') : (st[k] ?? def[k]); });
+  $$('#wordCtl [data-wv]').forEach(el => { const v = st[el.dataset.wv] ?? def[el.dataset.wv]; el.textContent = (+v).toFixed(el.dataset.wv === 'rot' ? 0 : 2); });
+  $('#wTime').textContent = isWords(c) ? fmt(c.start + wt[S.wsel]) : '(turn on Word by word)';
+  renderLetters();
+}
+// ---------- per-letter styling (c.ls, keyed by the letter's index across the caption)
+function wordLetters(c, wi) { return layout(c).glyphs.filter(g => g.wi === wi).map(g => ({ch: g.ch, li: g.li})); }
+function renderLetters() {
+  const c = selC(), box = $('#letChips'); if (!c || S.wsel == null) return;
+  const lets = wordLetters(c, S.wsel);
+  if (S.lsel != null && !lets.some(l => l.li === S.lsel)) S.lsel = null;
+  box.innerHTML = '';
+  lets.forEach(({ch, li}) => { const b = document.createElement('button'); b.textContent = ch; b.style.minWidth = '28px';
+    const lt = (c.ls || {})[li]; if (lt && Object.keys(lt).length) b.style.borderColor = 'var(--acc)';
+    if (li === S.lsel) { b.style.background = 'var(--acc)'; b.style.color = '#111'; }
+    b.onclick = () => { S.lsel = S.lsel === li ? null : li; renderLetters(); };
+    box.appendChild(b); });
+  $('#letCtl').style.display = S.lsel == null ? 'none' : 'block';
+  if (S.lsel == null) return;
+  const lt = (c.ls || {})[S.lsel] || {}, def = {k: 1, dx: 0, dy: 0, rot: 0}, wcol = ((c.ws || {})[S.wsel] || {}).color;
+  $$('#letCtl [data-l]').forEach(el => { const k = el.dataset.l; el.value = k === 'color' ? (lt.color || wcol || c.color) : (lt[k] ?? def[k]); });
+  $$('#letCtl [data-lv]').forEach(el => { const v = lt[el.dataset.lv] ?? def[el.dataset.lv]; el.textContent = (+v).toFixed(el.dataset.lv === 'rot' ? 0 : 2); });
+}
+function setLetter(k, v, li = S.lsel) {
+  const c = selC(); if (!c || li == null) return;
+  c.ls = c.ls || {}; const lt = c.ls[li] = c.ls[li] || {};
+  if (v === null || (k !== 'color' && v === (k === 'k' ? 1 : 0))) delete lt[k]; else lt[k] = v;
+  if (!Object.keys(lt).length) delete c.ls[li];
+  LCACHE.clear(); renderLetters(); commitSoon();
+}
+$$('#letCtl [data-l]').forEach(el => el.addEventListener('input', () => setLetter(el.dataset.l, el.type === 'color' ? el.value : parseFloat(el.value))));
+$('#lColorReset').onclick = () => setLetter('color', null);
+$('#lReset').onclick = () => { const c = selC(); if (c && c.ls && S.lsel != null) { delete c.ls[S.lsel]; LCACHE.clear(); renderLetters(); commit(); } };
+$('#lResetAll').onclick = () => { const c = selC(); if (!c || !c.ls || S.wsel == null) return; for (const {li} of wordLetters(c, S.wsel)) delete c.ls[li]; LCACHE.clear(); renderLetters(); commit(); };
+$('#wordsAll').onclick = () => {
+  const c = selC(), a = c && isWords(c) ? c.animIn : 'words';
+  caps().forEach(x => { x.animIn = a; });
+  syncInspector(); commit(); status(`All ${caps().length} captions now use “${ANIMS.find(x => x[0] === a)[1]}”.`);
+};
+function setWord(k, v) {
+  const c = selC(); if (!c || S.wsel == null) return;
+  putWord(c, S.wsel, k, v);
+  LCACHE.clear(); renderWordChips(); commitSoon();
+}
+$$('#wordCtl [data-w]').forEach(el => el.addEventListener('input', () => {
+  if (el.dataset.w === 'font') { setWord('font', el.value || null); loadFonts().then(() => { LCACHE.clear(); renderWordChips(); }); return; }
+  setWord(el.dataset.w, el.type === 'color' ? el.value : parseFloat(el.value));
+}));
+$('#wColorReset').onclick = () => setWord('color', null);
+$('#behindDel').onclick = () => { const c = selC(); if (c && c.behind) { delete c.behind; syncInspector(); commit(); } };
+// ---------- "put behind something": choose what on one frame, then it is followed through the whole caption
+const CUT = {on: false}, cutCv = $('#cutCv');
+async function cutJob(body, onP) {
+  const info = S.info || await S.upload, j = await fetch('/api/cutout', {method: 'POST', body: JSON.stringify({vid: info.vid, ...body})}).then(r => r.json());
+  if (j.error) throw new Error(j.error);
+  for (;;) { await new Promise(r => setTimeout(r, 300)); const s = await fetch('/api/status?job=' + j.job).then(r => r.json()); if (s.state === 'error') throw new Error(s.error); if (s.state === 'done') return s.result; onP && onP(s.progress || 0); }
+}
+const cutBusy = t => { $('#cutBusy').textContent = t || ''; $('#cutBusy').style.display = t ? 'block' : 'none'; };
+async function openCut() {
+  const c = selC(); if (!c) return; video.pause();
+  if (video.currentTime < c.start || video.currentTime >= c.end - 0.01) { const t = Math.max(c.start, c.end - 0.12); await new Promise(r => { video.addEventListener('seeked', r, {once: true}); video.currentTime = t; }); await new Promise(r => setTimeout(r, 120)); }
+  const id = Symbol(), fr = Object.assign(document.createElement('canvas'), {width: S.P.w, height: S.P.h}); fr.getContext('2d').drawImage(video, 0, 0, S.P.w, S.P.h);
+  Object.assign(CUT, {on: true, id, c, t: video.currentTime, fr, mode: 'people', masks: null, off: {people: [], object: []}, pts: [], closed: false, z: 1, ox: 0, oy: 0, busy: false, err: '', hover: null});
+  $('#cutModal').style.display = 'flex'; cutFit(); cutMode('people'); cutBusy('Looking for people and objects…');
+  try {
+    const r = await cutJob({do: 'preview', t: CUT.t}); if (CUT.id !== id || !CUT.on) return; CUT.masks = {};
+    for (const m of ['people', 'object']) CUT.masks[m] = r[m] ? await cutPieces(r[m]) : null;
+    if (CUT.mode === 'people' && !CUT.masks.people) cutMode(CUT.masks.object ? 'object' : 'draw'); else cutMode(CUT.mode);
+  } catch (e) { if (CUT.id !== id) return; CUT.masks = {}; CUT.err = e.message; cutMode('draw'); }
+  cutBusy('');
+}
+// split a cutout into its separate pieces, so each can be clicked on or off
+async function cutPieces(url) {
+  const img = await createImageBitmap(await fetch(url).then(r => r.blob())), w = 180, h = Math.round(w*S.P.h/S.P.w), x = Object.assign(document.createElement('canvas'), {width: w, height: h}).getContext('2d');
+  x.drawImage(img, 0, 0, w, h); const a = x.getImageData(0, 0, w, h).data, lab = new Int16Array(w*h); let n = 0;
+  for (let i = 0; i < w*h; i++) if (!lab[i] && a[i*4+3] > 127) { n++; const st = [i]; lab[i] = n; while (st.length) { const p = st.pop(), px = p % w; for (const q of [px ? p-1 : -1, px < w-1 ? p+1 : -1, p-w, p+w]) if (q >= 0 && q < w*h && !lab[q] && a[q*4+3] > 127) { lab[q] = n; st.push(q); } } }
+  return {img, lab, w, h};
+}
+const pieceAt = (m, x, y) => { const px = Math.floor(x/S.P.w*m.w), py = Math.floor(y/S.P.h*m.h); return px < 0 || py < 0 || px >= m.w || py >= m.h ? 0 : m.lab[py*m.w + px]; };
+function cutShape() { // what stays in front, as a picture the size of the frame (smaller, for speed)
+  const k = 0.5, o = Object.assign(document.createElement('canvas'), {width: S.P.w*k, height: S.P.h*k}), x = o.getContext('2d');
+  if (CUT.mode === 'draw') { if (CUT.pts.length < 3 || !CUT.closed) return null; x.scale(k, k); x.beginPath(); CUT.pts.forEach(p => x.lineTo(...p)); x.fill(); return o; }
+  const m = CUT.masks && CUT.masks[CUT.mode]; if (!m) return null; x.drawImage(m.img, 0, 0, o.width, o.height);
+  const gone = new Set(CUT.off[CUT.mode].map(p => pieceAt(m, p[0]*S.P.w, p[1]*S.P.h))); if (!gone.size) return o;
+  const s = Object.assign(document.createElement('canvas'), {width: m.w, height: m.h}), sx = s.getContext('2d'), d = sx.createImageData(m.w, m.h); m.lab.forEach((v, i) => { if (gone.has(v)) d.data[i*4+3] = 255; }); sx.putImageData(d, 0, 0);
+  x.globalCompositeOperation = 'destination-out'; for (const [a, b] of [[0,0],[6,0],[-6,0],[0,6],[0,-6]]) x.drawImage(s, a, b, o.width, o.height); return o;
+}
+function cutMode(m) {
+  CUT.mode = m; $$('#cutTabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); CUT.shape = cutShape(); const k = CUT.masks && CUT.masks[m];
+  $('#cutUndo').style.display = m === 'draw' ? '' : 'none';
+  $('#cutGo').disabled = !CUT.shape || CUT.busy;
+  $('#cutHint').textContent = CUT.err ? CUT.err : m === 'draw' ? (CUT.closed ? 'Drag any dot to adjust it, then press “Put it behind”.' : CUT.pts.length > 2 ? 'Keep going around the edge. Click the first dot to finish.' : 'Click around the edge of the object, dot by dot. Use + to zoom in; scroll to move around.')
+    : !CUT.masks ? '' : k ? 'The blue part will be in front of the caption. Click a piece to leave it out.' : `No ${m === 'people' ? 'people' : 'clear object'} found in this shot. Try “Draw around it”.`;
+  cutDraw();
+}
+function cutFit() { const b = $('#cutBox').getBoundingClientRect(), dpr = devicePixelRatio || 1; cutCv.width = b.width*dpr; cutCv.height = b.height*dpr; CUT.base = Math.min((b.width - 24)/S.P.w, (b.height - 24)/S.P.h); CUT.bw = b.width; CUT.bh = b.height; cutDraw(); }
+const cutK = () => CUT.base*CUT.z, cutO = () => [CUT.bw/2 - S.P.w*cutK()/2 + CUT.ox, CUT.bh/2 - S.P.h*cutK()/2 + CUT.oy];
+const cutXY = e => { const b = cutCv.getBoundingClientRect(), [x, y] = cutO(); return [(e.clientX - b.left - x)/cutK(), (e.clientY - b.top - y)/cutK()]; };
+function cutZoom(f, cx = CUT.bw/2, cy = CUT.bh/2) { const z = clamp(CUT.z*f, 1, 12), r = z/CUT.z, mx = cx - CUT.bw/2, my = cy - CUT.bh/2; CUT.ox = mx - (mx - CUT.ox)*r; CUT.oy = my - (my - CUT.oy)*r; CUT.z = z; cutPan(0, 0); }
+function cutPan(dx, dy) { const lx = Math.max(0, (S.P.w*cutK() - CUT.bw)/2 + 40), ly = Math.max(0, (S.P.h*cutK() - CUT.bh)/2 + 40); CUT.ox = CUT.z === 1 ? 0 : clamp(CUT.ox + dx, -lx, lx); CUT.oy = CUT.z === 1 ? 0 : clamp(CUT.oy + dy, -ly, ly); cutDraw(); }
+function cutDraw() {
+  if (!CUT.on || !CUT.fr) return; const x = cutCv.getContext('2d'), dpr = devicePixelRatio || 1, k = cutK(), [ox, oy] = cutO(), P = S.P;
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0, 0, cutCv.width, cutCv.height); x.setTransform(k*dpr, 0, 0, k*dpr, ox*dpr, oy*dpr); x.drawImage(CUT.fr, 0, 0);
+  const c = {...CUT.c, behind: null, animIn: CUT.c.animIn === 'words-solo' ? 'words-solo' : 'none', animOut: 'none', idle: 'none'}; x.save(); x.beginPath(); x.rect(0, 0, P.w, P.h); x.clip(); drawCaption(x, c, CUT.t);
+  if (CUT.shape) { // the object, back on top of the caption, with a light tint
+    const o = Object.assign(document.createElement('canvas'), {width: CUT.shape.width, height: CUT.shape.height}), y = o.getContext('2d'); y.drawImage(CUT.fr, 0, 0, o.width, o.height); y.fillStyle = 'rgba(77,163,255,.38)'; y.fillRect(0, 0, o.width, o.height); y.globalCompositeOperation = 'destination-in'; y.drawImage(CUT.shape, 0, 0); x.drawImage(o, 0, 0, P.w, P.h);
+  } x.restore();
+  if (CUT.mode === 'draw' && CUT.pts.length) {
+    x.lineWidth = 2/k; x.strokeStyle = '#4da3ff'; x.beginPath(); CUT.pts.forEach(p => x.lineTo(...p)); if (CUT.closed) x.closePath(); else if (CUT.hover) x.lineTo(...CUT.hover); x.stroke();
+    CUT.pts.forEach((p, i) => { x.beginPath(); x.arc(p[0], p[1], (i === 0 && !CUT.closed ? 7 : 4.5)/k, 0, 7); x.fillStyle = i === 0 && !CUT.closed ? '#ffd400' : '#fff'; x.fill(); x.lineWidth = 1.5/k; x.stroke(); });
+  }
+}
+cutCv.addEventListener('pointerdown', e => {
+  if (CUT.busy) return; e.preventDefault(); const [x, y] = cutXY(e), near = r => CUT.pts.findIndex(p => Math.hypot(p[0] - x, p[1] - y)*cutK() < r);
+  if (CUT.mode !== 'draw') {
+    const m = CUT.masks && CUT.masks[CUT.mode], v = m && pieceAt(m, x, y); if (!v) return; const L = CUT.off[CUT.mode], i = L.findIndex(p => pieceAt(m, p[0]*S.P.w, p[1]*S.P.h) === v);
+    i < 0 ? L.push([x/S.P.w, y/S.P.h]) : L.splice(i, 1); cutMode(CUT.mode); if (CUT.shape && new Set(m.lab).size - 1 === L.length) $('#cutGo').disabled = true; return;
+  }
+  const i = near(11); if (i === 0 && !CUT.closed && CUT.pts.length > 2) { CUT.closed = true; cutMode('draw'); return; }
+  if (i >= 0) { drag(e, ev => { CUT.pts[i] = cutXY(ev); CUT.shape = cutShape(); cutDraw(); }, () => cutMode('draw')); return; }
+  if (!CUT.closed) { CUT.pts.push([clamp(x, 0, S.P.w), clamp(y, 0, S.P.h)]); cutMode('draw'); }
+});
+cutCv.addEventListener('pointermove', e => { if (CUT.mode === 'draw' && !CUT.closed && CUT.pts.length) { CUT.hover = cutXY(e); cutDraw(); } });
+cutCv.addEventListener('wheel', e => { e.preventDefault(); const b = cutCv.getBoundingClientRect(); if (e.ctrlKey || e.metaKey) cutZoom(Math.exp(-e.deltaY*0.01), e.clientX - b.left, e.clientY - b.top); else cutPan(-e.deltaX, -e.deltaY); }, {passive: false});
+const closeCut = () => { CUT.on = false; CUT.id = null; CUT.fr = CUT.masks = CUT.shape = null; $('#cutModal').style.display = 'none'; };
+const cutBack = () => { if (CUT.closed) CUT.closed = false; else CUT.pts.pop(); CUT.hover = null; cutMode('draw'); };
+async function cutGo() {
+  if (!CUT.shape || CUT.busy) return; const {c, t, mode, id} = CUT, what = {people: 'the people', object: 'the main object', draw: 'what you drew'}[mode];
+  CUT.busy = true; $('#cutGo').disabled = true; const prog = p => { if (CUT.id === id) cutBusy(`Following ${what} through the shot… ${Math.round(p*100)}%`); }; prog(0);
+  try {
+    const r = await cutJob(mode === 'draw' ? {do: 'track', t, start: c.start, end: c.end, pts: CUT.pts.map(p => p.map(v => +v.toFixed(1)))} : {do: 'frames', mode, t, start: c.start, end: c.end, off: CUT.off[mode]}, prog);
+    if (CUT.id !== id) return; const loose = r.loose; delete r.loose;
+    c.behind = {on: true, name: what, ...r, ...(mode === 'draw' ? {cut: true} : {})}; closeCut(); select(c.id); syncInspector(); commit(); playCaption(c);
+    status(loose ? 'Done, but the outline may slip in places. Play it, and redraw on another frame if it does.' : 'Done. The caption now goes behind ' + what + '.');
+  } catch (e) { if (CUT.id === id) { CUT.err = e.message; CUT.busy = false; cutMode(mode); CUT.err = ''; } }
+  finally { if (CUT.id === id || !CUT.on) cutBusy(''); CUT.busy = false; }
+}
+$('#behindPick').onclick = openCut; $('#cutCancel').onclick = closeCut; $('#cutGo').onclick = cutGo; $('#cutUndo').onclick = cutBack;
+$('#cutIn').onclick = () => cutZoom(1.6); $('#cutOut').onclick = () => cutZoom(1/1.6);
+$$('#cutTabs button').forEach(b => b.onclick = () => { if (!CUT.busy) { CUT.err = ''; cutMode(b.dataset.m); } });
+addEventListener('resize', () => { if (CUT.on) cutFit(); });
+addEventListener('keydown', e => { if (!CUT.on) return; e.stopPropagation(); if (e.key === 'Escape') closeCut(); else if (e.key === 'Enter') { e.preventDefault(); if (CUT.mode === 'draw' && !CUT.closed && CUT.pts.length > 2) { CUT.closed = true; cutMode('draw'); } else cutGo(); } else if (CUT.mode === 'draw' && !CUT.busy && (e.key === 'Backspace' || (e.metaKey && e.key === 'z'))) { e.preventDefault(); cutBack(); } }, true);
+$('#behindOn').onchange = e => { const c = selC(); if (c && c.behind) { c.behind = {...c.behind, on: e.target.checked}; commit(); } };
+$('#mvLine').onclick = $('#stLine').onclick = () => setMoveMode(false); $('#mvWords').onclick = $('#stWords').onclick = () => setMoveMode(true);
+$('#mvBack').onclick = () => { const c = selC(); if (!c) return; for (const [i, w] of Object.entries(c.ws || {})) { delete w.mx; delete w.my; if (!Object.keys(w).length) delete c.ws[i]; } LCACHE.clear(); renderWordChips(); commit(); };
+setMoveMode(!!localStorage.getItem('cs:moveWords'));
+$('#wReset').onclick = () => { const c = selC(); if (c && c.ws) { const L = layout(c), i = S.wsel; delete c.ws[i]; LCACHE.clear(); if (L.moved) holdWords(c, L, i); renderWordChips(); commit(); } };
+function setWordTime(fn) {
+  const c = selC(); if (!c || S.wsel == null) return;
+  if (!isWords(c)) { c.animIn = 'words'; syncInspector(); }
+  const wt = [...wordTimes(c)], i = S.wsel;
+  wt[i] = clamp(+fn(wt[i]).toFixed(3), 0, c.end - c.start - 0.05);
+  for (let j = i + 1; j < wt.length; j++) wt[j] = Math.max(wt[j], wt[j-1]); // keep words in order
+  for (let j = i - 1; j >= 0; j--) wt[j] = Math.min(wt[j], wt[j+1]);
+  c.wt = wt; renderWordChips(); commitSoon();
+}
+$('#wNow').onclick = () => { const c = selC(); if (c) setWordTime(() => video.currentTime - c.start); };
+$('#wEarlier').onclick = () => setWordTime(x => x - 0.05);
+$('#wLater').onclick = () => setWordTime(x => x + 0.05);
+
+// ---------- auto-caption (Whisper on-device)
+function chunkWords(words, per, dropPunct) {
+  const out = []; let cur = [];
+  const flush = () => { if (cur.length) out.push({text: cur.map(w => w.w).join(' '), s: cur[0].s, e: cur[cur.length-1].e, words: cur.slice()}); cur = []; };
+  for (const w of words.filter(w => /[\p{L}\p{N}]/u.test(w.w))) {
+    const prev = cur[cur.length-1];
+    if (prev && (w.s - prev.e > 0.6 || w.e - cur[0].s > Math.max(1.2, per*0.6))) flush();
+    cur.push(w);
+    if (cur.length >= per || /[.!?…]["']?$/.test(w.w) || (per > 2 && cur.length >= 2 && /[,;:]$/.test(w.w))) flush();
+  }
+  flush();
+  out.forEach((c, i) => {
+    const n = out[i+1];
+    if (n && n.s - c.e < 0.4) c.e = n.s;
+    c.e = Math.max(c.e, c.s + 0.35); if (n && c.e > n.s) c.e = n.s;
+    if (dropPunct) c.text = c.text.replace(/[.,;:]+(?=\s|$)/g, '');
+    c.text = c.text.trim();
+  });
+  return out.filter(c => c.text && c.e > c.s);
+}
+function lev(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// Use the script's words; borrow timing from the words Whisper heard (fuzzy LCS alignment).
+function alignScript(script, heard) {
+  const norm = w => w.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '');
+  const sw = script.split(/\s+/).filter(Boolean).map(w => ({w, n: norm(w)})).filter(x => x.n || x.w.length);
+  const hw = heard.map(h => ({...h, n: norm(h.w)}));
+  const same = (a, b) => a === b || (a.length > 3 && b.length > 3 && lev(a, b) <= Math.floor(Math.max(a.length, b.length)/3));
+  const n = sw.length, m = hw.length, dp = Array.from({length: n + 1}, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = same(sw[i].n, hw[j].n) ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (same(sw[i].n, hw[j].n)) { sw[i].s = hw[j].s; sw[i].e = hw[j].e; hw[j].used = true; i++; j++; }
+    else if (dp[i+1][j] >= dp[i][j+1]) i++; else j++;
+  }
+  const matched = sw.filter(x => x.s !== undefined).length;
+  // fill unmatched script words by spreading them between their matched neighbours
+  for (let a = 0; a < n; ) {
+    if (sw[a].s !== undefined) { a++; continue; }
+    let b = a; while (b < n && sw[b].s === undefined) b++;
+    const t0 = a > 0 ? sw[a-1].e : Math.max(0, (b < n ? sw[b].s : 0) - (b - a)*0.35);
+    const t1 = b < n ? sw[b].s : t0 + (b - a)*0.35;
+    const step = Math.max(0.05, (t1 - t0)/(b - a));
+    for (let k = a; k < b; k++) { sw[k].s = t0 + (k - a)*step; sw[k].e = sw[k].s + step; }
+    a = b;
+  }
+  return {words: sw.map(x => ({w: x.w, s: x.s, e: x.e})), matched, total: n,
+          missing: sw.filter((x, k) => x.s === undefined).length,
+          extra: hw.filter(h => !h.used).map(h => h.w)};
+}
+$('#acBtn').onclick = () => { if (!S.P) return status('Open a video first.'); $('#acModal').style.display = 'flex'; };
+$('#acCancel').onclick = () => $('#acModal').style.display = 'none';
+$('#acOk').onclick = async () => {
+  $('#acModal').style.display = 'none';
+  const btn = $('#acBtn'); btn.disabled = true; $('#exportBox').style.display = 'flex';
+  const bar = p => { $('#bar div').style.width = (p*100).toFixed(1) + '%'; $('#pct').textContent = Math.round(p*100) + '%'; };
+  try {
+    bar(0); status('Getting the audio ready…');
+    const info = S.info || await S.upload;
+    const r = await (await fetch('/api/transcribe', {method: 'POST', body: JSON.stringify({vid: info.vid, lang: $('#acLang').value, model: $('#acModel').value})})).json();
+    if (r.error) throw new Error(r.error);
+    let res;
+    for (;;) {
+      await new Promise(z => setTimeout(z, 700));
+      const s = await (await fetch('/api/status?job=' + r.job)).json();
+      if (s.state === 'error') throw new Error(s.error);
+      bar(s.progress || 0); status(s.note || 'Listening…');
+      if (s.state === 'done') { res = s.result; break; }
+    }
+    if (!res.words.length) throw new Error('No speech found in this video. Use “Paste script” to place your lines by hand.');
+    let words = res.words, note = '';
+    const script = $('#acScript').value.trim();
+    if (script) {
+      const al = alignScript(script, res.words); words = al.words;
+      S.lastAlign = {...al, heard: res.text};
+      note = ` Script check: ${al.matched} of ${al.total} words heard in the audio` + (al.extra.length ? `, ${al.extra.length} spoken words not in the script` : '') + '.';
+    }
+    const chunks = chunkWords(words, +$('#acPer').value, $('#acPunct').checked);
+    if ($('#acReplace').checked) { S.P.captions = []; S.sel = null; }
+    for (const ch of chunks) if (ch.s < S.P.duration) {
+      const c = newCaption(ch.text, ch.s, Math.min(ch.e, S.P.duration));
+      c.animIn = kitNow() ? kitNow().animIn : 'words'; if (!isWords(c)) c.animIn = 'words'; c.wt = ch.words.map(w => +Math.max(0, w.s - ch.s).toFixed(3)); c.ws = {};
+      caps().push(c);
+    }
+    if ($('#acMix').checked) { let prev; [...caps()].sort((a, b) => a.start - b.start).forEach(c => prev = playful(c, prev)); }
+    await loadFonts(); renderList(); renderTimeline(); syncInspector(); commit(); bar(1);
+    status(`Made ${chunks.length} captions (${res.language || 'detected'}).` + (note || ' Click any one to fix a word or restyle it.'));
+  } catch (e) { status('Auto-caption failed: ' + e.message); console.error(e); }
+  btn.disabled = false;
+};
+
+// ---------- kits: a named set of fonts, colours, spacing and looks (kits.json on disk)
+function fontWeight(f, w) { const x = FONTS.find(y => y[0] === f); return !x || x[1].includes(w) ? w : x[1][x[1].length-1]; }
+function fillFontSelects() {
+  const kit = kitNow(), groups = kit && kit.fonts.length ? {[kit.name + '’s kit']: kit.fonts.map(f => [f])} : FONT_GROUPS;
+  for (const sel of [$('#fontSel'), $('#wFont')]) {
+    const v = sel.value; sel.querySelectorAll('optgroup').forEach(o => o.remove());
+    for (const [g, list] of Object.entries(groups)) {
+      const og = document.createElement('optgroup'); og.label = g;
+      list.forEach(([f]) => og.appendChild(new Option(f, f))); sel.appendChild(og);
+    }
+    ensureFontOpt(sel, v); sel.value = v;
+  }
+}
+// a caption can use a font that is not in the kit: still show its name
+function ensureFontOpt(sel, f) {
+  sel.querySelectorAll('optgroup[data-x]').forEach(o => { if (o.firstChild.value !== f) o.remove(); });
+  if (!f || [...sel.options].some(o => o.value === f)) return;
+  const og = document.createElement('optgroup'); og.label = 'Not in this kit'; og.dataset.x = 1; og.appendChild(new Option(f, f)); sel.appendChild(og);
+}
+async function addUserFont(file) {
+  const name = file.replace(/\.[^.]+$/, ''), ff = new FontFace(name, `url("fonts/user/${encodeURIComponent(file)}")`);
+  await ff.load(); document.fonts.add(ff);
+  if (!FONTS.find(x => x[0] === name)) { const e = [name, [400,500,600,700,800,900]]; FONTS.push(e); FONT_GROUPS.Yours.push(e); }
+  $('#fontGalBox').replaceChildren(); $('#fontGal').open = false; fillFontSelects();
+}
+function setKit(id) {
+  S.kit = id || ''; if (S.P) { S.P.kit = S.kit; save(); }
+  renderKits(); syncInspector();
+}
+function kitsChanged() { renderKits(); syncInspector(); if ($('#kitModal').style.display === 'flex') renderKitModal(); clearTimeout(S.kitT); S.kitT = setTimeout(saveKits, 250); }
+async function saveKits() {
+  clearTimeout(S.kitT); S.kitT = null; if (!S.kitsOk) return status('Kits are not loaded, so nothing was saved. Reopen Caption Studio.');
+  try { const j = await fetch('/api/kits', {method: 'POST', body: JSON.stringify(S.kits)}).then(r => r.json()); if (j.error) throw new Error(j.error); }
+  catch (e) { diskLabel('⚠ Kit not saved (is Caption Studio running?)', false); }
+}
+addEventListener('beforeunload', () => { if (S.kitT && S.kitsOk) navigator.sendBeacon('/api/kits', JSON.stringify(S.kits)); });
+const mkBtn = (text, fn, title) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; if (title) b.title = title; return b; };
+const fontBtn = (f, fn) => { const b = mkBtn(f, fn); b.style.font = `${fontWeight(f, 400)} 16px "${f}", "Patrick Hand"`; return b; };
+const swatch = (col, fn, title) => { const b = mkBtn('', fn, title || col); b.className = 'sw'; b.style.background = col; return b; };
+// ---------- colour picker: opens from every colour box
+const COLS = ( // ten columns: grey, red, orange, yellow, green, teal, blue, purple, pink, brown
+  '#ffffff #ffd6d1 #ffe0c2 #fff3b8 #d3f5d0 #c9f2ec #cfe5ff #e4d9ff #ffd6e8 #f3e3d0 ' +
+  '#d9d9d9 #ff9a8f #ffb877 #ffd36b #8fe08a #7adccf #8cc2ff #bda3ff #ff9cc8 #d8b48c ' +
+  '#9b9b9b #f5402c #ff8a1f #ffd400 #35b84b #14b3a2 #2f7de1 #7d4dff #f0358b #a8713f ' +
+  '#555555 #b81d14 #c95a00 #c79a00 #1c7a32 #0a776d #1a4fa3 #4d27b8 #b01560 #6e4522 ' +
+  '#000000 #661009 #6e3000 #6b5200 #0e421b #053f3a #0d2a5c #28126b #5e0932 #3a2210').split(' ');
+const hex2 = (r, g, b) => '#' + [r, g, b].map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+let colEl = null;
+function frameColours() { // the main colours of the shot on screen
+  if (video.readyState < 2) return [];
+  const w = 36, h = 64, x = Object.assign(document.createElement('canvas'), {width: w, height: h}).getContext('2d', {willReadFrequently: true});
+  x.drawImage(video, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, bins = new Map();
+  for (let i = 0; i < d.length; i += 4) { const k = (d[i] >> 5) << 6 | (d[i+1] >> 5) << 3 | d[i+2] >> 5, b = bins.get(k) || [0, 0, 0, 0]; b[0] += d[i]; b[1] += d[i+1]; b[2] += d[i+2]; b[3]++; bins.set(k, b); }
+  const list = [...bins.values()].map(b => { const c = [b[0]/b[3], b[1]/b[3], b[2]/b[3]]; return {c, s: Math.sqrt(b[3])*(1 + (Math.max(...c) - Math.min(...c))/60)}; }).sort((a, b) => b.s - a.s), out = [];
+  for (const gap of [70, 40, 20]) for (const {c} of list) if (out.length < 10 && out.every(o => Math.hypot(o[0]-c[0], o[1]-c[1], o[2]-c[2]) > gap)) out.push(c);
+  return out.map(c => hex2(...c));
+}
+function usedColours() {
+  const n = new Map(), add = x => x && n.set(x.toLowerCase(), (n.get(x.toLowerCase()) || 0) + 1);
+  ((kitNow() || {}).colors || []).forEach(add);
+  if (S.P) caps().forEach(c => { add(c.color); Object.values(c.ws || {}).forEach(w => add(w.color)); Object.values(c.ls || {}).forEach(w => add(w.color)); });
+  return [...n.keys()].slice(0, 10);
+}
+function useColour(v, from) {
+  v = v.toLowerCase(); colEl.value = v; colEl.dispatchEvent(new Event('input', {bubbles: true}));
+  $('#colNow i').style.background = v; if (from !== 'hex') $('#colHex').value = v;
+  const [r, g, b] = rgbOf(v), mix = (t, k) => hex2(r + (t - r)*k, g + (t - g)*k, b + (t - b)*k);
+  if (from !== 'shade') fillCols('#colShade', [.8, .6, .4, .2].map(k => mix(255, k)).concat(v, [.15, .3, .45, .6, .75].map(k => mix(0, k))), 'shade');
+  markCol();
+}
+const markCol = () => $$('#colPop .g button').forEach(b => b.classList.toggle('on', b.title === colEl.value));
+function fillCols(id, list, from) { $(id).replaceChildren(...[...new Set(list)].map(x => { const b = mkBtn('', () => useColour(x, from), x); b.style.background = x; return b; })); }
+function openCols(el) {
+  colEl = el; const pop = $('#colPop'), v = el.value;
+  fillCols('#colUsed', usedColours()); fillCols('#colFrame', frameColours()); fillCols('#colAll', COLS);
+  $('#colFrameBox').style.display = $('#colFrame').children.length ? '' : 'none'; $('#colUsedBox').style.display = $('#colUsed').children.length ? '' : 'none';
+  const [r, g, b] = rgbOf(v), mix = (t, k) => hex2(r + (t - r)*k, g + (t - g)*k, b + (t - b)*k);
+  fillCols('#colShade', [.8, .6, .4, .2].map(k => mix(255, k)).concat(v, [.15, .3, .45, .6, .75].map(k => mix(0, k))), 'shade');
+  $('#colNow i').style.background = v; $('#colHex').value = v; markCol();
+  pop.style.display = 'block'; const q = el.getBoundingClientRect(), p = pop.getBoundingClientRect();
+  pop.style.left = clamp(q.left, 8, Math.max(8, innerWidth - p.width - 8)) + 'px';
+  pop.style.top = clamp(q.bottom + 6 + p.height > innerHeight ? q.top - p.height - 6 : q.bottom + 6, 8, Math.max(8, innerHeight - p.height - 8)) + 'px';
+}
+const pickMode = on => { document.body.classList.toggle('picking', on); $('#colPick').classList.toggle('on', on); $('#loupe').style.display = 'none'; if (on) video.pause(); };
+const closeCols = () => { pickMode(false); $('#colPop').style.display = 'none'; colEl = null; };
+function colourAt(e) { // the footage under the pointer, without the captions
+  const r = $('#frame').getBoundingClientRect(); if (video.readyState < 2 || e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom) return null;
+  const k = video.videoWidth/r.width, n = 2*k, x = Object.assign(document.createElement('canvas'), {width: 4, height: 4}).getContext('2d');
+  x.drawImage(video, clamp((e.clientX - r.left)*k - n/2, 0, video.videoWidth - n), clamp((e.clientY - r.top)*k - n/2, 0, video.videoHeight - n), n, n, 0, 0, 4, 4);
+  const d = x.getImageData(0, 0, 4, 4).data, s = [0, 0, 0]; for (let i = 0; i < 64; i += 4) for (let j = 0; j < 3; j++) s[j] += d[i+j]/16; return hex2(...s);
+}
+document.addEventListener('click', e => { if (e.target.matches && e.target.matches('input[type=color]')) { e.preventDefault(); colEl === e.target ? closeCols() : openCols(e.target); } }, true);
+addEventListener('pointerdown', e => {
+  if (!colEl || $('#colPop').contains(e.target) || (e.target.matches && e.target.matches('input[type=color]'))) return;
+  if (document.body.classList.contains('picking')) { const v = colourAt(e); if (v) { e.preventDefault(); e.stopPropagation(); useColour(v); pickMode(false); return; } }
+  closeCols();
+}, true);
+addEventListener('pointermove', e => {
+  if (!document.body.classList.contains('picking')) return; const v = colourAt(e), l = $('#loupe'); l.style.display = v ? 'block' : 'none';
+  if (v) { l.style.background = v; l.style.left = e.clientX + 12 + 'px'; l.style.top = e.clientY - 66 + 'px'; }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && colEl) { e.stopPropagation(); document.body.classList.contains('picking') ? pickMode(false) : closeCols(); } }, true);
+$('#colPick').onclick = () => pickMode(!document.body.classList.contains('picking'));
+$('#colDone').onclick = closeCols;
+$('#colHex').oninput = e => { const v = e.target.value.trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{6}$/i.test(v)) useColour(v, 'hex'); };
+const viaInput = (el, v) => { ensureFontOpt(el, el.tagName === 'SELECT' ? v : null); el.value = v; el.dispatchEvent(new Event('input')); };
+const LOOK_KEYS = ['font','weight','color','accent','stroke','shadow','shadowColor','bg','bgColor','bgOpacity','spacing','lineH','upper','align','opacity','animIn','animOut','animDur','idle'];
+const lookOf = c => ({...Object.fromEntries(LOOK_KEYS.map(k => [k, c[k]])), strokeRel: +(c.strokeW/c.size).toFixed(4)}); // size, place and curve stay with the caption
+function applyLook(c, s) { if (styling() !== null) { applyStyle(c, {...Object.fromEntries(LOOK_KEYS.filter(k => k in s).map(k => [k, s[k]])), strokeW: Math.round((s.strokeRel || 0)*c.size)}); loadFonts(); syncInspector(); commit(); return; } for (const k of LOOK_KEYS) if (k in s) c[k] = s[k]; c.strokeW = Math.round((s.strokeRel || 0)*c.size); loadFonts(); syncInspector(); commit(); }
+function renderKits() {
+  const kit = kitNow(); document.body.classList.toggle('kitOn', !!kit);
+  $('#kitBar').replaceChildren('Kit', mkBtn('All', () => setKit(''), 'Every font'), ...S.kits.map(k => mkBtn(k.name, () => setKit(k.id), `Only ${k.name}’s fonts, colours and looks`)), mkBtn('Edit', () => openKits(), 'Choose what is in each kit'));
+  [...$('#kitBar').children].forEach((b, i, a) => b.classList.toggle('on', i < a.length - 1 && (i === 0 ? !kit : kit && S.kits[i-1].id === kit.id)));
+  $('#tagTo').replaceChildren(...S.kits.map(k => mkBtn('+ ' + k.name + '’s kit', () => tagTo(k))));
+  fillFontSelects(); if (!kit) return;
+  $('#kitTitle').textContent = kit.name + '’s kit';
+  $('#kFonts').replaceChildren(...(kit.fonts.length ? kit.fonts.map(f => fontBtn(f, () => viaInput($('#fontSel'), f))) : ['No fonts yet. Click Edit at the top to add some.']));
+  $('#wkFonts').replaceChildren(...kit.fonts.map(f => fontBtn(f, () => viaInput($('#wFont'), f))));
+  $('#kCols').replaceChildren(...(kit.colors.length ? kit.colors.map(x => swatch(x, () => viaInput($('#insp [data-k=color]'), x))) : ['None yet']));
+  $('#wkCols').replaceChildren(...kit.colors.map(x => swatch(x, () => viaInput($('#wordCtl [data-w=color]'), x))));
+  $('#lkCols').replaceChildren(...kit.colors.map(x => swatch(x, () => viaInput($('#letCtl [data-l=color]'), x))));
+  $('#kLooks').replaceChildren(...(kit.looks.length ? kit.looks.map(l => { const b = fontBtn(l.s.font, () => { const c = selC(); if (c) applyLook(c, l.s); }); b.textContent = l.name; return b; }) : ['None yet']));
+  $('#kSp').textContent = `· letters ${kit.spacing}, lines ${kit.lineH}`;
+}
+const useSpacing = list => { const k = kitNow(); if (!k || !list.length) return; list.forEach(c => { c.spacing = k.spacing; c.lineH = k.lineH; }); syncInspector(); commit(); };
+$('#kSpOne').onclick = () => { const c = selC(), k = kitNow(); if (c && k && styling() !== null) { applyStyle(c, {spacing: k.spacing}); syncInspector(); commit(); } else useSpacing([c].filter(Boolean)); }; $('#kSpAll').onclick = () => useSpacing(caps());
+$$('#tagWhat button').forEach(b => b.onclick = () => b.classList.toggle('on'));
+function tagTo(k) {
+  const c = selC(); if (!c) return; const on = t => $(`#tagWhat [data-t=${t}]`).classList.contains('on'), did = [];
+  const add = (list, xs) => { const n = [...new Set(xs.filter(Boolean))].filter(x => !list.includes(x)); list.push(...n); return n; };
+  const parts = [...Object.values(c.ws || {}), ...Object.values(c.ls || {})];
+  if (on('fonts')) did.push(...add(k.fonts, [c.font, ...parts.map(p => p.font)]));
+  if (on('colors')) { const n = add(k.colors, [c.color, ...parts.map(p => p.color), c.bg && c.bgColor, c.text.includes('*') && c.accent]); if (n.length) did.push(n.length + (n.length > 1 ? ' colours' : ' colour')); }
+  if (on('spacing')) { k.spacing = c.spacing; k.lineH = c.lineH; did.push('spacing'); }
+  if (on('look')) { let i = 1, n; do n = c.font + ' ' + i++; while (k.looks.some(l => l.name === n)); k.looks.push({name: n, s: lookOf(c)}); did.push(`look “${n}”`); }
+  if (did.length) kitsChanged();
+  const msg = did.length ? `✓ Added ${did.join(', ')}` : 'Already in the kit', b = [...$('#tagTo').children][S.kits.indexOf(k)];
+  status(`${k.name}’s kit: ${msg}`); b.textContent = msg; setTimeout(renderKits, 1800);
+}
+const KM = () => S.kits.find(k => k.id === S.kmId) || S.kits[0];
+function openKits() { S.kmId = S.kit || S.kits[0].id; $('#kitModal').style.display = 'flex'; renderKitModal(); }
+function renderKitModal() {
+  const k = KM(), top = $('#kmFonts').scrollTop;
+  $('#kmTabs').replaceChildren(...S.kits.map(x => { const b = mkBtn(x.name, () => { S.kmId = x.id; renderKitModal(); }); b.classList.toggle('on', x === k); return b; }));
+  if (document.activeElement !== $('#kmName')) $('#kmName').value = k.name;
+  $('#kmFonts').replaceChildren(...Object.entries(FONT_GROUPS).flatMap(([g, list]) => {
+    const h = document.createElement('p'); h.className = 'hint'; h.textContent = g; const d = document.createElement('div'); d.className = 'chips';
+    d.append(...list.map(([f]) => { const on = k.fonts.includes(f), b = fontBtn(f, () => { k.fonts = on ? k.fonts.filter(x => x !== f) : [...k.fonts, f]; kitsChanged(); }); if (on) { b.classList.add('on'); b.textContent = '✓ ' + f; } return b; }));
+    return [h, d];
+  })); $('#kmFonts').scrollTop = top;
+  $('#kmCols').replaceChildren(...k.colors.map(x => swatch(x, () => { k.colors = k.colors.filter(y => y !== x); kitsChanged(); }, 'Take out ' + x)));
+  $('#kmSp').value = k.spacing; $('#kmSpV').textContent = k.spacing; $('#kmLh').value = k.lineH; $('#kmLhV').textContent = k.lineH; $('#kmAnim').value = k.animIn;
+  $('#kmLooks').replaceChildren(...(k.looks.length ? k.looks.map(l => {
+    const r = document.createElement('div'); r.className = 'row'; const i = document.createElement('input'); i.type = 'text'; i.value = l.name; i.maxLength = 30; i.style.flex = 1;
+    i.oninput = () => { l.name = i.value.trim() || 'Look'; clearTimeout(S.kitT); S.kitT = setTimeout(() => { renderKits(); saveKits(); }, 400); };
+    r.append(i, mkBtn('Remove', () => { k.looks = k.looks.filter(y => y !== l); kitsChanged(); })); return r;
+  }) : [Object.assign(document.createElement('p'), {className: 'hint', textContent: 'None yet'})]));
+}
+$('#kmDone').onclick = () => { $('#kitModal').style.display = 'none'; if (S.kitT) saveKits(); renderKits(); syncInspector(); };
+$('#kmName').oninput = e => { const v = e.target.value.trim(); if (v) { KM().name = v; kitsChanged(); } };
+$('#kmFontUp').onclick = () => $('#fontIn').click();
+$('#kmColAdd').onclick = () => { const k = KM(), v = $('#kmCol').value; if (!k.colors.includes(v)) { k.colors.push(v); kitsChanged(); } };
+$('#kmSp').oninput = e => { KM().spacing = +e.target.value; kitsChanged(); };
+$('#kmLh').oninput = e => { KM().lineH = +e.target.value; kitsChanged(); };
+$('#kmAnim').append(...ANIMS.filter(a => a[0].startsWith('words')).map(([v, l]) => new Option(l, v)));
+$('#kmAnim').oninput = e => { KM().animIn = e.target.value; kitsChanged(); };
+async function loadKits() {
+  try {
+    const j = await fetch('/api/kits').then(r => r.json());
+    for (const f of j.fonts) await addUserFont(f).catch(() => {});
+    if (j.kits) S.kits = j.kits; S.kitsOk = true;
+  } catch (e) { status('Kits could not load. Is Caption Studio running?'); }
+  renderKits(); syncInspector();
+}
+
+buildInspector(); renderKits(); loadKits();
+if (location.protocol === 'file:') status('Open this through start.command so exporting works.');
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' media: data:; media-src 'self' media:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Reel Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="backBtn" class="ghost" hidden>← Reels</button>
+  <h1 id="title">Reel Studio</h1>
+  <span id="sub"></span>
+  <div class="grow"></div>
+  <button id="setBtn" class="ghost">Settings</button>
+  <button id="newBtn" class="primary">New reel</button>
+</header>
+
+<!-- Home: every reel -->
+<main id="home">
+  <section><h2>In progress</h2><div class="cards" id="inprog"></div></section>
+  <section><h2>Done</h2><div class="cards" id="done"></div></section>
+</main>
+
+<!-- One reel -->
+<main id="reel" hidden>
+  <nav id="steps"></nav>
+  <section id="panel"></section>
+  <aside id="preview">
+    <div class="phone"><video id="vid" controls playsinline></video><div id="novid">Nothing to show yet</div></div>
+    <div id="vidLabel"></div>
+  </aside>
+</main>
+
+<div id="log" hidden><div id="logHead"><span id="logTitle">Working…</span><button class="ghost small" id="logClose">Hide</button></div><pre id="logBody"></pre></div>
+
+<dialog id="newDlg">
+  <form method="dialog">
+    <h2>New reel</h2>
+    <label>Name<input id="nName" placeholder="e.g. Sanjauli" required></label>
+    <label>Footage folder
+      <div class="row"><input id="nFootage" readonly placeholder="Choose the folder with your clips"><button type="button" id="nPick">Choose…</button></div>
+    </label>
+    <label>Script <small>one line per shot · a line in [brackets] is a picture-only shot</small><textarea id="nScript" rows="10"></textarea></label>
+    <div class="row end"><button value="cancel" class="ghost">Cancel</button><button id="nCreate" value="ok" class="primary">Create</button></div>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label>Claude API key <small>for the Shot assistant and "Let Claude pick all" · everything else works without it</small>
+      <div class="row"><input id="sKey" type="password" autocomplete="off" spellcheck="false"><button type="button" id="sKeySave">Save</button></div>
+      <div class="row" style="margin-top:6px"><span id="sKeyState" class="muted grow"></span><button type="button" class="small" id="sKeyTest">Check key</button><button type="button" class="small ghost" id="sKeyDel">Remove</button></div>
+      <small>Make one at console.anthropic.com → API Keys (pay as you go: a Shot assistant question costs 2 to 8 cents, "Let Claude pick all" about 20 cents). It is kept in your Mac's Keychain, never in a file.</small>
+    </label>
+    <label>Reels folder <small>In Progress and Done live here</small><div class="row"><input id="sReels" readonly><button type="button" data-pick="sReels">Choose…</button></div></label>
+    <label>Finished reels go to<div class="row"><input id="sFinished" readonly><button type="button" data-pick="sFinished">Choose…</button></div></label>
+    <label>Shot log <small>optional: Shot_Log.csv with a description of each clip</small><div class="row"><input id="sLog" readonly><button type="button" data-pick="sLog" data-file="1">Choose…</button></div></label>
+    <label>Your voice sample <small>optional: ~10 s of you talking, no music, for "Make it in my voice"</small><div class="row"><input id="sVoice" readonly><button type="button" data-pick="sVoice" data-file="1">Choose…</button></div></label>
+    <label>What you say in that sample<input id="sVoiceText"></label>
+    <div class="row end"><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary">Save settings</button></div>
+  </form>
+</dialog>
+
+<dialog id="clipDlg">
+  <div class="dlghead"><h2 id="clipTitle">Choose a clip</h2><input id="clipSearch" placeholder="Search: pottery, mist, car…"><button class="ghost" id="clipClose">Close</button></div>
+  <div id="clipGrid"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
